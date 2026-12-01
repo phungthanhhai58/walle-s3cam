@@ -5,46 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wall-E S3 CAM — đấu dây</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: kỹ thuật, rõ ràng, như bản vẽ bó dây của xưởng — đọc là hàn được.
-   IDEA: một tờ bản vẽ đấu dây (wiring harness sheet) có khung tên và bảng dây.
-   PICTURE: sơ đồ SVG lớn: ESP32 ở giữa, các module quanh, mỗi sợi dây một màu + tên chân hai đầu.
-   COLOUR and TYPE: nền hồng nhạt #ffe3dc, mực #1a1817, teal #0d7680, claret #990f3d; Libre Franklin.
+/* VOICE: bản vẽ bó dây trong xưởng điện tử ban đêm — đọc là hàn được.
+   IDEA: mặt trên bo mạch: nền mặt nạ hàn tối, đường đồng, nhãn in lụa; cùng bộ với trang cài.
+   PICTURE: sơ đồ SVG lớn: ESP32 ở giữa, module quanh, mỗi sợi dây một màu + tên chân hai đầu.
+   COLOUR and TYPE: than chì #111416, xanh #3ccf8e, đồng #d4935a; Space Grotesk + Inter.
    LAYOUT: thanh tab trên cùng; tab Sơ đồ mở đầu, bảng dây có ô tick ngay dưới hình. */
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#5b4f4a,#b9aaa3);
---paper:light-dark(#fffaf8,#251c18);--line:light-dark(#e9c9bf,#4a3a33);--teal:light-dark(#0d7680,#4fc1c9);--claret:light-dark(#990f3d,#ff7aa2)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#111416;--ink:#eef2f0;--mut:#9aa6a1;--paper:#1b2024;--line:#2a3136;--teal:#3ccf8e;--claret:#d4935a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px}
 .band{padding:clamp(20px,3vw,44px) max(4vw,16px);max-width:1320px;margin:0 auto}
-h1{font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:balance}
-h2{font-size:24px;line-height:1.15;margin:32px 0 10px;font-weight:800}
+h1{font:700 clamp(30px,4.4vw,48px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.4px;margin:0 0 8px;text-wrap:balance}
+h2{font:700 24px/1.15 "Space Grotesk",sans-serif;margin:32px 0 10px}
 h3{font-size:17px;margin:22px 0 6px}
 p,li{max-width:72ch}
 a{color:var(--teal)}
 .lede{color:var(--mut);margin:0}
-nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(4vw,16px) 0}
-nav.tabs button{flex:none;font:600 15px "Libre Franklin",sans-serif;color:var(--mut);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px 11px;min-height:44px;cursor:pointer}
+nav.tabs{position:sticky;top:0;z-index:5;background:rgba(17,20,22,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(4vw,16px) 0}
+nav.tabs button{flex:none;font:600 15px Inter,sans-serif;color:var(--mut);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px 11px;min-height:44px;cursor:pointer}
 nav.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--claret)}
 nav.tabs button:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 section[role=tabpanel][hidden]{display:none}
-.sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:12px}
 .figwrap{overflow-x:auto}
 #dia{display:block;width:100%;min-width:980px;height:auto}
-#dia text{fill:var(--ink);font:13px "Libre Franklin",sans-serif}
+#dia text{fill:var(--ink);font:13px Inter,sans-serif}
 #dia .t{font-weight:800;font-size:15px}
 #dia .s{fill:var(--mut);font-size:12px}
-#dia .box{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
-#dia .esp{fill:light-dark(#f4efe9,#2e2420);stroke:var(--ink);stroke-width:2}
+#dia .box{fill:#161a1d;stroke:#56616a;stroke-width:1.5}
+#dia .esp{fill:#14402c;stroke:var(--teal);stroke-width:2}
 #dia .pin{fill:var(--ink)}
 #dia .w{fill:none;stroke-width:3.2;stroke-linejoin:round;transition:opacity .2s}
 #dia .flag text{fill:#fff;font-weight:600;font-size:12px}
 #dia .flag rect{stroke:var(--line);stroke-width:1}
 #dia.focus [data-g]:not(.on){opacity:.12}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.chips button{font:600 14px "Libre Franklin",sans-serif;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
-.chips button.on{background:var(--ink);color:var(--paper)}
+.chips button{font:600 14px Inter,sans-serif;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--teal);color:#06130c;border-color:var(--teal)}
 table{border-collapse:collapse;width:100%;font-size:15px;background:var(--paper)}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:800;font-size:14px}
@@ -53,20 +51,20 @@ td.k{white-space:nowrap;font-weight:600}
 .done td{opacity:.55}.done td:first-child{opacity:1}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px}
-.note{border-left:4px solid var(--claret);background:var(--paper);padding:10px 14px;margin:14px 0}
+.note{border-left:4px solid var(--claret);background:#20160f;padding:10px 14px;margin:14px 0}
 .ok{border-left-color:var(--teal)}
-pre{background:light-dark(#1f1a18,#120d0b);color:#f3e9e4;padding:14px;border-radius:6px;font:13px/1.5 "JetBrains Mono",monospace;overflow-x:auto;margin:0}
+pre{background:#0b0e0f;border:1px solid var(--line);color:#e6ece9;padding:14px;border-radius:6px;font:13px/1.5 "JetBrains Mono",monospace;overflow-x:auto;margin:0}
 code{font-family:"JetBrains Mono",monospace;font-size:.9em;overflow-wrap:anywhere}
 .code{margin:10px 0 22px}.code header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
 .code header b{font-family:"JetBrains Mono",monospace;font-size:14px}
-.btn{font:600 14px "Libre Franklin",sans-serif;min-height:40px;padding:6px 14px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+.btn{font:600 14px Inter,sans-serif;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#06130c;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink)}
 ol.steps{padding-left:22px}ol.steps>li{margin:0 0 14px}
-textarea{width:100%;min-height:260px;font:16px/1.5 "Libre Franklin",sans-serif;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+textarea{width:100%;min-height:260px;font:16px/1.5 Inter,sans-serif;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 .scroll{overflow-x:auto}
 .verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:18px}
 .verdict .sheet{padding:16px 18px}
-.big{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.1;margin:0 0 6px}
+.big{font:700 clamp(22px,3vw,30px) 'Space Grotesk',sans-serif;color:var(--teal);line-height:1.1;margin:0 0 6px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){#dia .w{transition:none}}
 </style>
@@ -478,8 +476,8 @@ Mỗi lần chỉ di chuyển ngắn (dưới 3 giây) và luôn báo cho ngư�
 
 <script>
 {
-const NET={'3V3':'#d9730d','5V':'#c4161c','VBAT':'#7a0f2e','GND':'#2b2b2b'};
-const COL={cam:['#f28c28','cam'],vang:['#d4a800','vàng'],xla:['#1f9d55','xanh lá'],xdu:['#1e6fd9','xanh dương'],tim:['#8a4fd1','tím'],xam:['#7d838c','xám'],nau:['#8b5a2b','nâu']};
+const NET={'3V3':'#e8892b','5V':'#e5484d','VBAT':'#b0306a','GND':'#6b757b'};
+const COL={cam:['#f28c28','cam'],vang:['#d4a800','vàng'],xla:['#1f9d55','xanh lá'],xdu:['#1e6fd9','xanh dương'],tim:['#8a4fd1','tím'],xam:['#c3cbd0','xám'],nau:['#8b5a2b','nâu']};
 const GROUPS=[['lcd','Màn 1.54"'],['mic','Micro INMP441'],['spk','Ampli MAX98357'],['mot','Driver động cơ'],['pwr','Nguồn']];
 // dây tín hiệu: nhóm, module y, esp y, cạnh (L/R), lane x, màu, chân module, chân esp, ghi chú
 const SIG=[
@@ -516,7 +514,7 @@ g+=box(80,398,180,222,'Micro INMP441','I2S vào','mic');
 g+=box(940,90,190,250,'Ampli MAX98357A','I2S ra','spk');
 g+=box(940,398,190,242,'Mini L298N','(MX1508)','mot');
 g+=box(500,180,220,470,'ESP32-S3 N16R8 CAM','WROOM, 16 MB / 8 MB','all','esp');
-g+=`<g data-g="all"><rect x="566" y="560" width="88" height="56" rx="6" fill="none" stroke="var(--ink)" stroke-dasharray="4 3"/><text class="s" x="610" y="584" text-anchor="middle">OV3660</text><text class="s" x="610" y="600" text-anchor="middle">socket FPC</text></g>`;
+g+=`<g data-g="all"><rect x="566" y="560" width="88" height="56" rx="6" fill="none" stroke="#c9cfcc" stroke-dasharray="4 3"/><text class="s" x="610" y="584" text-anchor="middle">OV3660</text><text class="s" x="610" y="600" text-anchor="middle">socket FPC</text></g>`;
 // signal wires
 for(const w of SIG){const [grp,my,ey,side,lane,c,mp,ep]=w,col=COL[c][0];
  const mx=side==='L'?260:940,ex=side==='L'?500:720;
@@ -530,9 +528,9 @@ g+=pinL(940,280,'SD — để trống','spk','start')+pinL(940,310,'GAIN — đ�
 // ESP power pins at bottom
 [['5V',540,'5V'],['3V3',610,'3V3'],['GND',680,'GND']].forEach(([l,x,n])=>{g+=`<g data-g="pwr"><circle class="pin" cx="${x}" cy="650" r="3.5"/><text x="${x}" y="640" text-anchor="middle">${l}</text><line x1="${x}" y1="650" x2="${x}" y2="690" stroke="${NET[n]}" stroke-width="3"/><rect x="${x-22}" y="690" width="44" height="20" rx="4" fill="${NET[n]}"/><text x="${x}" y="704" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:12px">${n}</text></g>`});
 // speaker
-g+=`<g data-g="spk"><path class="w" stroke="#c4161c" d="M1130 200H1175"/><path class="w" stroke="#2b2b2b" d="M1130 240H1175"/><text x="1136" y="194">+</text><text x="1136" y="234">−</text><rect class="box" x="1175" y="192" width="22" height="56"/><path class="box" d="M1197 192L1235 168V272L1197 248Z"/><text class="s" x="1205" y="292" text-anchor="middle">Loa 4–8 Ω</text></g>`;
+g+=`<g data-g="spk"><path class="w" stroke="#e5484d" d="M1130 200H1175"/><path class="w" stroke="#6b757b" d="M1130 240H1175"/><text x="1136" y="194">+</text><text x="1136" y="234">−</text><rect class="box" x="1175" y="192" width="22" height="56"/><path class="box" d="M1197 192L1235 168V272L1197 248Z"/><text class="s" x="1205" y="292" text-anchor="middle">Loa 4–8 Ω</text></g>`;
 // motors
-const motor=(y1,y2,cy,lab)=>`<g data-g="mot"><path class="w" stroke="#c4161c" d="M1130 ${y1}H1168V${cy-12}H1190"/><path class="w" stroke="#2b2b2b" d="M1130 ${y2}H1160V${cy+12}H1190"/><circle class="box" cx="1216" cy="${cy}" r="26"/><text class="t" x="1216" y="${cy+5}" text-anchor="middle">M</text><text class="s" x="1216" y="${cy+44}" text-anchor="middle">${lab}</text></g>`;
+const motor=(y1,y2,cy,lab)=>`<g data-g="mot"><path class="w" stroke="#e5484d" d="M1130 ${y1}H1168V${cy-12}H1190"/><path class="w" stroke="#6b757b" d="M1130 ${y2}H1160V${cy+12}H1190"/><circle class="box" cx="1216" cy="${cy}" r="26"/><text class="t" x="1216" y="${cy+5}" text-anchor="middle">M</text><text class="s" x="1216" y="${cy+44}" text-anchor="middle">${lab}</text></g>`;
 g+=pinL(1130,470,'MOTOR-A','mot','end')+pinL(1130,500,'','mot','end')+pinL(1130,560,'MOTOR-B','mot','end')+pinL(1130,590,'','mot','end');
 g+=motor(470,500,476,'Động cơ trái')+motor(560,590,586,'Động cơ phải');
 // power section
@@ -554,9 +552,9 @@ focus('');
 const GN=Object.fromEntries(GROUPS);
 const rows=[...SIG.map(w=>({id:w[0]+w[6],m:GN[w[0]]+' · '+w[6],to:'ESP32 '+w[7],c:COL[w[5]],n:w[8]})),
  ...PWR.map(p=>({id:p[0]+p[5],m:GN[p[0]]+' · '+p[5].split(' (')[0],to:p[6],c:[NET[p[4]],{GND:'đen','3V3':'cam (3V3)','5V':'đỏ',VBAT:'đỏ'}[p[4]]],n:''})),
- {id:'motA',m:'Driver · MOTOR-A',to:'Động cơ trái (2 dây)',c:['#c4161c','đỏ/đen'],n:'Hàn tụ 100 nF ngang 2 chân động cơ'},
- {id:'motB',m:'Driver · MOTOR-B',to:'Động cơ phải (2 dây)',c:['#c4161c','đỏ/đen'],n:'Hàn tụ 100 nF ngang 2 chân động cơ'},
- {id:'spkO',m:'Ampli · + / −',to:'Loa 4–8 Ω',c:['#c4161c','đỏ/đen'],n:''},
+ {id:'motA',m:'Driver · MOTOR-A',to:'Động cơ trái (2 dây)',c:['#e5484d','đỏ/đen'],n:'Hàn tụ 100 nF ngang 2 chân động cơ'},
+ {id:'motB',m:'Driver · MOTOR-B',to:'Động cơ phải (2 dây)',c:['#e5484d','đỏ/đen'],n:'Hàn tụ 100 nF ngang 2 chân động cơ'},
+ {id:'spkO',m:'Ampli · + / −',to:'Loa 4–8 Ω',c:['#e5484d','đỏ/đen'],n:''},
  {id:'esp5',m:'ESP32 · 5V',to:'Buck OUT+ (5V)',c:[NET['5V'],'đỏ'],n:'Tụ 470–1000 µF gần chân'},
  {id:'espG',m:'ESP32 · GND',to:'GND chung',c:[NET.GND,'đen'],n:''},
  {id:'bat',m:'Pin · + / −',to:'Buck IN+, driver +, GND chung',c:[NET.VBAT,'đỏ/đen'],n:'Qua công tắc nguồn'}];
