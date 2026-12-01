@@ -73,7 +73,7 @@ footer{color:var(--mut);font-size:14px;padding:28px 0 40px;border-top:1px solid 
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 .pulse{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.25}}
-@media(prefers-reduced-motion:reduce){.blink,.pulse{animation:none}.btn{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.blink,.pulse{animation:none}.btn{transition:none}}
 @media(max-width:820px){.hero{grid-template-columns:1fr}.fig{order:-1;max-height:340px;aspect-ratio:4/3}nav a:not(.keep){display:none}}
 </style>
 </head>
@@ -81,7 +81,7 @@ footer{color:var(--mut);font-size:14px;padding:28px 0 40px;border-top:1px solid 
 <main class="wrap">
 <nav aria-label="Liên kết">
   <span class="brand"><i></i>Wall-E S3 CAM</span>
-  <span><a href="#cai-dat">Cài đặt</a><a href="wiring.html">Sơ đồ đấu dây</a><a class="keep" href="https://github.com/phungthanhhai58/walle-s3cam">GitHub</a></span>
+  <span><a href="#cai-dat">Cài đặt</a><a class="keep" href="wiring.html">Sơ đồ đấu dây</a><a class="keep" href="https://github.com/phungthanhhai58/walle-s3cam">GitHub</a></span>
 </nav>
 
 <div class="hero">
