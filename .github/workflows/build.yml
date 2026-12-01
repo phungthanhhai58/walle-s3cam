@@ -1,0 +1,95 @@
+name: Build firmware & publish installer
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # tạo GitHub Release khi đẩy tag v*
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v6.1
+    steps:
+      - name: Checkout this repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # cần tag để đặt tên phiên bản
+
+      - name: Checkout xiaozhi-esp32 (pinned)
+        shell: bash
+        run: |
+          git config --global --add safe.directory '*'
+          REF=$(tr -d '[:space:]' < XIAOZHI_REF)
+          git clone --filter=blob:none https://github.com/78/xiaozhi-esp32.git xz
+          git -C xz checkout "$REF"
+          echo "XZ_REF=$(git -C xz rev-parse --short HEAD)" >> "$GITHUB_ENV"
+
+      - name: Add walle-s3cam board
+        shell: bash
+        run: python3 scripts/apply_board.py xz
+
+      - name: Build
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          cd xz
+          python scripts/build.py walle-s3cam --language "$(tr -d '[:space:]' < ../LANGUAGE)"
+
+      - name: Prepare installer site
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF#refs/tags/}"
+          elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            VERSION="pr-${{ github.event.number }}-${GITHUB_SHA::7}"
+          else
+            VERSION="$(git describe --tags --always 2>/dev/null || echo "dev-${GITHUB_SHA::7}")"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir -p site/firmware
+          cp xz/build/merged-binary.bin "site/firmware/walle-s3cam.bin"
+          python3 scripts/make_manifest.py site "$VERSION" "$XZ_REF" "${GITHUB_SHA::7}"
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Upload firmware (để thử bản build của PR)
+        uses: actions/upload-artifact@v4
+        with:
+          name: walle-s3cam-${{ env.VERSION }}
+          path: site/firmware/
+
+      - name: Attach firmware to GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: site/firmware/walle-s3cam.bin
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

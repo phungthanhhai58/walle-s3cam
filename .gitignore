@@ -1,0 +1,5 @@
+xz/
+build/
+site/firmware/
+site/manifest.json
+__pycache__/

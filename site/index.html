@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài firmware Wall-E S3 CAM</title>
+<meta name="description" content="Nạp firmware robot Wall-E S3 CAM (ESP32-S3 N16R8) trực tiếp từ trình duyệt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+/* VOICE: bình tĩnh, chắc chắn, như tờ hướng dẫn đi kèm hộp linh kiện.
+   IDEA: một nhãn dán trên hộp firmware — phiên bản, kích thước, mã băm — và một nút cài lớn.
+   PICTURE: mạch ESP32 nối cáp USB vào laptop, thanh tiến trình đang chạy.
+   COLOUR and TYPE: nền hồng nhạt #ffe3dc, mực #1a1817, teal #0d7680, claret #990f3d; Libre Franklin.
+   LAYOUT: tiêu đề + thẻ cài ở màn đầu, bên dưới 3 bước, trước khi cài, sau khi cài. */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#5b4f4a,#b9aaa3);
+--paper:light-dark(#fffaf8,#251c18);--line:light-dark(#e9c9bf,#4a3a33);--teal:light-dark(#0d7680,#4fc1c9);--claret:light-dark(#990f3d,#ff7aa2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 12px;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;margin:0 0 14px;font-weight:800}
+p{max-width:66ch}
+a{color:var(--teal)}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;overflow-wrap:anywhere}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,4vw,48px);align-items:center}
+.lede{color:var(--mut);font-size:18px;margin:0 0 22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+.label{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:15px;margin:0 0 18px}
+.label dt{color:var(--mut)}.label dd{margin:0;font-weight:600}
+.status{display:flex;gap:10px;align-items:center;font-size:15px;margin:14px 0 0;color:var(--mut)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
+.dot.ok{background:#1f9d55}.dot.bad{background:var(--claret)}
+.btn{display:inline-flex;align-items:center;gap:10px;font:700 17px "Libre Franklin",sans-serif;min-height:52px;padding:12px 24px;border-radius:8px;border:0;background:var(--claret);color:#fff;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}.btn:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.btn[disabled]{background:var(--mut);cursor:not-allowed}
+esp-web-install-button:not(:defined) [slot=unsupported],esp-web-install-button:not(:defined) [slot=not-allowed]{display:none}
+.warn{border-left:4px solid var(--claret);padding:10px 14px;background:var(--paper);margin:16px 0 0;font-size:15px}
+.fig{position:relative;aspect-ratio:5/4}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:600 13px "Libre Franklin",sans-serif;fill:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;counter-reset:s;padding:0;list-style:none;margin:0}
+.steps li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.steps li::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--paper);font-weight:800;margin-bottom:10px}
+.steps b{display:block;font-size:18px;margin-bottom:4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+ul.clean{padding-left:20px;margin:0}ul.clean li{margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{color:var(--mut);padding-right:14px;white-space:nowrap}
+footer{color:var(--mut);font-size:14px}
+#bar{transform-origin:left;animation:fill 3.2s ease-in-out infinite}
+@keyframes fill{0%{transform:scaleX(.05)}70%,100%{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){#bar{animation:none}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.fig{order:-1;max-height:300px}}
+</style>
+</head>
+<body>
+<main>
+<section class="band hero">
+  <div>
+    <h1>Cắm USB, bấm cài, robot thức dậy.</h1>
+    <p class="lede">Bộ cài firmware cho robot Wall-E tự làm trên ESP32-S3 WROOM N16R8 CAM. Chạy ngay trong Chrome hoặc Edge, không cần cài phần mềm nạp.</p>
+    <div class="card">
+      <dl class="label">
+        <dt>Phiên bản</dt><dd id="v-ver">đang tải…</dd>
+        <dt>Bo mạch</dt><dd>ESP32-S3 N16R8 CAM · 16 MB</dd>
+        <dt>Phần cứng</dt><dd>OV3660 · ST7789 1.54" · INMP441 · MAX98357A · Mini L298N</dd>
+        <dt>Build</dt><dd id="v-build">—</dd>
+      </dl>
+      <esp-web-install-button manifest="manifest.json" id="inst">
+        <button slot="activate" class="btn">Kết nối và cài firmware →</button>
+        <span slot="unsupported"><button class="btn" disabled>Trình duyệt chưa hỗ trợ</button><br><span class="lede" style="font-size:15px">Hãy mở trang này bằng Chrome hoặc Edge trên máy tính.</span></span>
+        <span slot="not-allowed"><button class="btn" disabled>Cần kết nối HTTPS</button></span>
+      </esp-web-install-button>
+      <p class="status"><span class="dot" id="dot"></span><span id="st">Đang kiểm tra trình duyệt…</span></p>
+      <p class="warn">Cài mới sẽ <b>xoá Wi-Fi đã lưu</b>. Nạp qua cổng <b>COM</b> của mạch (không phải cổng USB native). Không thấy cổng: giữ <b>BOOT</b>, nhấn <b>RST</b>, thả BOOT rồi thử lại.</p>
+    </div>
+  </div>
+  <div class="fig" aria-hidden="true">
+    <svg viewBox="0 0 500 400">
+      <rect x="40" y="60" width="250" height="170" rx="12" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+      <rect x="58" y="78" width="214" height="120" rx="4" fill="light-dark(#f4efe9,#2e2420)" stroke="var(--line)" stroke-width="2"/>
+      <text x="76" y="110">Đang cài firmware…</text>
+      <rect x="76" y="126" width="178" height="14" rx="7" fill="var(--line)"/>
+      <rect id="bar" x="76" y="126" width="178" height="14" rx="7" fill="var(--teal)"/>
+      <text x="76" y="172" style="font-weight:400;fill:var(--mut)">COM5 · ESP32-S3</text>
+      <path d="M20 245H310L290 230H40Z" fill="var(--ink)"/>
+      <path d="M310 238C360 238 360 300 392 300" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+      <rect x="386" y="290" width="16" height="20" rx="3" fill="var(--ink)"/>
+      <rect x="400" y="250" width="80" height="110" rx="6" fill="#16364a" stroke="var(--ink)" stroke-width="3"/>
+      <rect x="418" y="268" width="44" height="40" rx="3" fill="#c9ccd1"/>
+      <circle cx="440" cy="335" r="12" fill="#0f0f0f" stroke="#c9ccd1" stroke-width="3"/>
+      <g fill="#d4a800">
+        <rect x="396" y="262" width="6" height="4"/><rect x="396" y="276" width="6" height="4"/><rect x="396" y="318" width="6" height="4"/><rect x="396" y="332" width="6" height="4"/>
+        <rect x="478" y="262" width="6" height="4"/><rect x="478" y="276" width="6" height="4"/><rect x="478" y="318" width="6" height="4"/><rect x="478" y="332" width="6" height="4"/>
+      </g>
+      <text x="440" y="384" text-anchor="middle">ESP32-S3 CAM</text>
+    </svg>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Ba bước</h2>
+  <ol class="steps">
+    <li><b>Cắm cáp</b>Dùng cáp USB có truyền dữ liệu, cắm vào cổng <strong>COM</strong> của mạch. Windows thiếu driver thì cài CH340/CH343.</li>
+    <li><b>Chọn cổng</b>Bấm nút cài, chọn cổng COM của ESP32-S3 trong hộp thoại, chọn cài đặt và xác nhận xoá dữ liệu cũ.</li>
+    <li><b>Chờ khởi động lại</b>Không rút cáp khi đang nạp (khoảng 1–2 phút). Mạch tự khởi động lại khi xong.</li>
+  </ol>
+</section>
+
+<section class="band two">
+  <div class="card">
+    <h2>Sau khi cài</h2>
+    <ul class="clean">
+      <li>Robot phát Wi-Fi tên <code>Xiaozhi-XXXX</code>. Kết nối bằng điện thoại, mở <code>192.168.4.1</code>, chọn mạng nhà và nhập mật khẩu.</li>
+      <li>Robot đọc và hiện mã 6 số. Đăng nhập <a href="https://xiaozhi.me">xiaozhi.me</a> → Console → thêm thiết bị bằng mã đó.</li>
+      <li>Trong cấu hình agent: đặt tên, ngôn ngữ tiếng Việt, giọng nói và vai trò cho robot.</li>
+      <li>Gọi "Hi ESP" hoặc bấm nút BOOT để bắt đầu nói. Thử: "đi tới một giây", "quay trái", "bạn nhìn thấy gì".</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Thông tin bản build</h2>
+    <table><tbody>
+      <tr><td>Phiên bản</td><td id="i-ver">—</td></tr>
+      <tr><td>Thời gian build</td><td id="i-time">—</td></tr>
+      <tr><td>Kích thước</td><td id="i-size">—</td></tr>
+      <tr><td>Xiaozhi gốc</td><td id="i-xz">—</td></tr>
+      <tr><td>SHA-256</td><td><code id="i-sha">—</code></td></tr>
+    </tbody></table>
+    <p style="margin:14px 0 0"><a href="firmware/walle-s3cam.bin">Tải file .bin</a> (nạp bằng công cụ khác tại offset <code>0x0</code>) · <a href="wiring.html">Sơ đồ đấu dây</a></p>
+  </div>
+</section>
+
+<footer class="band">Firmware dựa trên dự án mã nguồn mở <a href="https://github.com/78/xiaozhi-esp32">xiaozhi-esp32</a> (giấy phép MIT), thêm board riêng cho ESP32-S3 N16R8 CAM. Bộ cài dùng <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>.</footer>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const dot=$('dot'),st=$('st');
+const setSt=(ok,msg)=>{dot.className='dot '+(ok?'ok':'bad');st.textContent=msg};
+if(!window.isSecureContext)setSt(false,'Trang cài cần chạy qua HTTPS.');
+else if(!('serial' in navigator))setSt(false,'Hãy mở bằng Chrome hoặc Edge trên máy tính.');
+else setSt(true,'Trình duyệt đã sẵn sàng.');
+const kb=n=>(n/1048576).toFixed(2)+' MB';
+fetch('firmware/info.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(i=>{
+  const t=new Date(i.built_at);
+  const when=isNaN(t)?String(i.built_at):t.toLocaleString('vi-VN');
+  $('v-ver').textContent=String(i.version);$('i-ver').textContent=String(i.version);
+  $('v-build').textContent=when;$('i-time').textContent=when;
+  $('i-size').textContent=kb(Number(i.size_bytes)||0);
+  $('i-xz').textContent=String(i.xiaozhi_ref)+' · repo '+String(i.commit);
+  $('i-sha').textContent=String(i.sha256);
+}).catch(()=>{
+  $('v-ver').textContent='chưa có bản build';
+  setSt(false,'Chưa có firmware trên trang này — chờ GitHub Actions build xong.');
+  $('inst').querySelector('[slot=activate]').disabled=true;
+});
+}
+</script>
+</body>
+</html>
