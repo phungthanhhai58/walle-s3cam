@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wall-E S3 CAM — đấu dây</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kỹ thuật, rõ ràng, như bản vẽ bó dây của xưởng — đọc là hàn được.
+   IDEA: một tờ bản vẽ đấu dây (wiring harness sheet) có khung tên và bảng dây.
+   PICTURE: sơ đồ SVG lớn: ESP32 ở giữa, các module quanh, mỗi sợi dây một màu + tên chân hai đầu.
+   COLOUR and TYPE: nền hồng nhạt #ffe3dc, mực #1a1817, teal #0d7680, claret #990f3d; Libre Franklin.
+   LAYOUT: thanh tab trên cùng; tab Sơ đồ mở đầu, bảng dây có ô tick ngay dưới hình. */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#5b4f4a,#b9aaa3);
+--paper:light-dark(#fffaf8,#251c18);--line:light-dark(#e9c9bf,#4a3a33);--teal:light-dark(#0d7680,#4fc1c9);--claret:light-dark(#990f3d,#ff7aa2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:32px 0 10px;font-weight:800}
+h3{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+a{color:var(--teal)}
+.lede{color:var(--mut);margin:0}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(4vw,16px) 0}
+nav.tabs button{flex:none;font:600 15px "Libre Franklin",sans-serif;color:var(--mut);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px 11px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--claret)}
+nav.tabs button:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+section[role=tabpanel][hidden]{display:none}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px}
+.figwrap{overflow-x:auto}
+#dia{display:block;width:100%;min-width:980px;height:auto}
+#dia text{fill:var(--ink);font:13px "Libre Franklin",sans-serif}
+#dia .t{font-weight:800;font-size:15px}
+#dia .s{fill:var(--mut);font-size:12px}
+#dia .box{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+#dia .esp{fill:light-dark(#f4efe9,#2e2420);stroke:var(--ink);stroke-width:2}
+#dia .pin{fill:var(--ink)}
+#dia .w{fill:none;stroke-width:3.2;stroke-linejoin:round;transition:opacity .2s}
+#dia .flag text{fill:#fff;font-weight:600;font-size:12px}
+#dia .flag rect{stroke:var(--line);stroke-width:1}
+#dia.focus [data-g]:not(.on){opacity:.12}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{font:600 14px "Libre Franklin",sans-serif;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--ink);color:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--paper)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800;font-size:14px}
+td.k{white-space:nowrap;font-weight:600}
+.sw{display:inline-block;width:26px;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px;border:1px solid rgba(0,0,0,.25)}
+.done td{opacity:.55}.done td:first-child{opacity:1}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px}
+.note{border-left:4px solid var(--claret);background:var(--paper);padding:10px 14px;margin:14px 0}
+.ok{border-left-color:var(--teal)}
+pre{background:light-dark(#1f1a18,#120d0b);color:#f3e9e4;padding:14px;border-radius:6px;font:13px/1.5 "JetBrains Mono",monospace;overflow-x:auto;margin:0}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;overflow-wrap:anywhere}
+.code{margin:10px 0 22px}.code header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
+.code header b{font-family:"JetBrains Mono",monospace;font-size:14px}
+.btn{font:600 14px "Libre Franklin",sans-serif;min-height:40px;padding:6px 14px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+ol.steps{padding-left:22px}ol.steps>li{margin:0 0 14px}
+textarea{width:100%;min-height:260px;font:16px/1.5 "Libre Franklin",sans-serif;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.scroll{overflow-x:auto}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:18px}
+.verdict .sheet{padding:16px 18px}
+.big{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.1;margin:0 0 6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){#dia .w{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band" style="padding-bottom:8px">
+  <h1>Robot Wall-E AI trên ESP32-S3 N16R8 CAM</h1>
+  <p class="lede">Đi hướng 2: tự build Xiaozhi với board riêng. Sơ đồ đấu dây, bảng chân, nguồn, mã board và các bước — cập nhật 01/12/2026.</p>
+</header>
+<nav class="tabs" role="tablist" aria-label="Các phần">
+  <button role="tab" data-tab="so-do">Sơ đồ đấu dây</button>
+  <button role="tab" data-tab="tong-quan">Tổng quan & khuyến nghị</button>
+  <button role="tab" data-tab="bang-chan">Bảng chân GPIO</button>
+  <button role="tab" data-tab="nguon">Nguồn điện</button>
+  <button role="tab" data-tab="code">Mã nguồn board</button>
+  <button role="tab" data-tab="cac-buoc">Các bước</button>
+  <button role="tab" data-tab="ghi-chu">Ghi chú & theo dõi</button>
+</nav>
+
+<!-- ============ SƠ ĐỒ ============ -->
+<section role="tabpanel" id="so-do" class="band">
+  <p style="margin-top:0">Mỗi sợi dây tín hiệu có một màu và ghi tên chân ở cả hai đầu. Nhãn nguồn cùng tên (<b>3V3</b>, <b>5V</b>, <b>GND</b>, <b>VBAT</b>) là cùng một điểm nối — đi dây về chung một chỗ. Bấm một nhóm để chỉ sáng dây của nhóm đó.</p>
+  <div class="chips" id="chips"></div>
+  <div class="sheet figwrap"><svg id="dia" viewBox="0 0 1280 860" role="img" aria-label="Sơ đồ đấu dây ESP32-S3 CAM với màn hình, micro, ampli, driver động cơ và nguồn"></svg></div>
+  <p class="lede" style="font-size:14px;margin-top:8px">Hình vẽ theo chức năng, không theo vị trí vật lý của header — trên mạch thật, tìm chân theo nhãn in (IO19, IO20…). Camera OV3660 cắm vào socket FPC, không cần hàn.</p>
+  <h2>Bảng dây cần hàn</h2>
+  <p>Tick từng dây khi hàn xong (lưu trong trình duyệt này).</p>
+  <div class="scroll"><table class="stack" id="wt"><thead><tr><th>Xong</th><th>Module · chân</th><th>Nối tới</th><th>Màu dây gợi ý</th><th>Ghi chú</th></tr></thead><tbody></tbody></table></div>
+  <p><button class="btn ghost" id="resetW">Bỏ tick tất cả</button></p>
+</section>
+
+<!-- ============ TỔNG QUAN ============ -->
+<section role="tabpanel" id="tong-quan" class="band" hidden>
+  <div class="verdict">
+    <div class="sheet"><p class="big">Chọn hướng 2</p><p style="margin:0">Tự build <b>Xiaozhi ESP32</b> (mã nguồn mở, MIT), lấy board <code>bread-compact-wifi-s3cam</code> làm gốc, tạo board riêng <code>walle-s3cam</code>.</p></div>
+    <div class="sheet"><p class="big">Bản mini = Xiaozhi</p><p style="margin:0">Chuỗi trong <code>wall-e-ai-v2.4.0.bin</code> cho thấy board <code>mochan-v2</code>, <code>MotorController</code> qua MCP, ST7789, OV3660, server xiaozhi.me.</p></div>
+    <div class="sheet"><p class="big">Thêm ~120 dòng</p><p style="margin:0">Camera, màn, mic, loa đã có sẵn. Chỉ cần viết thêm bộ điều khiển 2 động cơ (tab Mã nguồn).</p></div>
+  </div>
+  <h2>Vì sao hướng 2</h2>
+  <ul>
+    <li><b>Đúng kiến trúc gốc.</b> Đọc chuỗi trong firmware mini của Huy Vector: thư mục <code>main/boards/mochan-v2/</code>, lớp <code>MotorController</code> đăng ký công cụ MCP (đi tới/lùi/trái/phải, chạy riêng 1 động cơ, dừng), màn ST7789 qua SPI, camera OV3660, micro PDM, giao thức MQTT, OTA <code>api.tenclass.net/xiaozhi/ota/</code>, từ đánh thức "Hi, Wall-E", OTA bị tắt. Hướng 2 dựng lại đúng thứ đó, chỉ khác chân GPIO.</li>
+    <li><b>Có sẵn board cho mạch của bạn.</b> <code>bread-compact-wifi-s3cam</code> = ESP32-S3 CAM + camera DVP + mic I2S rời + MAX98357 + LCD SPI. Chân camera trùng với mạch ESP32-S3 WROOM CAM phổ biến (kiểu Freenove).</li>
+    <li><b>OV3660 được hỗ trợ.</b> Thư viện <code>esp32-camera</code> tự nhận cảm biến theo PID 0x3660; nhiều board Xiaozhi khác (Otto robot, AtomS3R-M12…) đang chạy OV3660.</li>
+    <li><b>Màn 1.54" ST7789 240×240</b> có trong menu <code>LCD Type</code>, cả loại 7 chân không CS.</li>
+  </ul>
+  <h2>Vì sao không chọn hướng 1</h2>
+  <ul>
+    <li>Firmware "Full" (đóng) điều khiển chuyển động qua <b>PCA9685 (I2C)</b>. Mini L298N cần 4 chân PWM trực tiếp → bánh xe không chạy nếu không đổi phần cứng.</li>
+    <li>Chân màn hình và mic của bản Full không được công bố; OV3660 chỉ chạy nếu bản build có bật driver — không kiểm chứng được.</li>
+    <li>Repo <code>wall-e-ai-installer</code> hiện chỉ có bản XIAO 2.4.0 (8 MB). Không tìm thấy bản Full công khai để phân tích.</li>
+    <li>Chỉ hợp lý nếu bạn đổi phần cứng cho khớp (PCA9685 + servo + OV2640) và xin được sơ đồ chân từ tác giả.</li>
+  </ul>
+  <h2>So sánh</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Tiêu chí</th><th>Hướng 1: Full (đóng)</th><th>Hướng 2: Xiaozhi tự build</th></tr></thead><tbody>
+    <tr><td>Chân GPIO</td><td>Cố định, không công bố</td><td>Tự khai báo trong <code>config.h</code></td></tr>
+    <tr><td>OV3660</td><td>Không chắc (mặc định OV2640)</td><td>Có sẵn, tự nhận</td></tr>
+    <tr><td>Mini L298N</td><td>Không — xuất servo qua PCA9685</td><td>Thêm <code>MotorController</code></td></tr>
+    <tr><td>Màn 1.54"</td><td>Không rõ</td><td>ST7789 240×240 có sẵn</td></tr>
+    <tr><td>INMP441 + MAX98357</td><td>Không rõ</td><td>Có sẵn (I2S simplex)</td></tr>
+    <tr><td>AI / server</td><td>Theo tác giả</td><td>xiaozhi.me hoặc tự host</td></tr>
+    <tr><td>Công sức</td><td>Thấp nếu phần cứng khớp</td><td>Cài ESP-IDF + build, 1–2 buổi</td></tr>
+  </tbody></table></div>
+  <h2>Tham khảo</h2>
+  <ul>
+    <li><a href="https://github.com/huyvector/wall-e-ai-installer">huyvector/wall-e-ai-installer</a> — bộ cài web bản XIAO 2.4.0</li>
+    <li><a href="https://github.com/78/xiaozhi-esp32">78/xiaozhi-esp32</a> — xem <code>main/boards/bread-compact-wifi-s3cam/</code> và <code>docs/custom-board.md</code> (đã kiểm tra bản 29/11/2026)</li>
+  </ul>
+</section>
+
+<!-- ============ BẢNG CHÂN ============ -->
+<section role="tabpanel" id="bang-chan" class="band" hidden>
+  <p style="margin-top:0">Khớp với <code>config.h</code> ở tab Mã nguồn. Camera, audio, LCD giữ nguyên như board gốc của Xiaozhi; phần động cơ là mới.</p>
+  <div class="grid2">
+    <div><h3>Camera OV3660 (socket FPC)</h3><table><tbody>
+      <tr><td class="k">SIOD / SIOC</td><td>GPIO4 / GPIO5</td></tr><tr><td class="k">VSYNC / HREF</td><td>GPIO6 / GPIO7</td></tr>
+      <tr><td class="k">PCLK / XCLK</td><td>GPIO13 / GPIO15 (20 MHz)</td></tr>
+      <tr><td class="k">D0–D7</td><td>11, 9, 8, 10, 12, 18, 17, 16</td></tr><tr><td class="k">PWDN / RESET</td><td>không dùng</td></tr></tbody></table></div>
+    <div><h3>Dùng / còn trống</h3><table><tbody>
+      <tr><td class="k">0</td><td>Nút BOOT (bấm = nói, lúc khởi động = cấu hình Wi-Fi)</td></tr>
+      <tr><td class="k">26–37</td><td>Flash + PSRAM octal — không đụng</td></tr>
+      <tr><td class="k">43 / 44</td><td>UART0 — để nạp và xem log</td></tr>
+      <tr><td class="k">48</td><td>LED RGB onboard</td></tr>
+      <tr><td class="k">45</td><td>LCD CS (trống nếu màn 7 chân — không nên dùng cho động cơ, là chân strapping VDD_SPI)</td></tr></tbody></table></div>
+  </div>
+  <h3>Lưu ý chân</h3>
+  <ul>
+    <li><b>GPIO19/20</b> là USB D−/D+ của chip, bị màn chiếm → cổng USB native không dùng được khi firmware chạy. Nạp qua cổng <b>COM/UART</b>.</li>
+    <li><b>GPIO39/40</b> trên mạch kiểu Freenove cũng nối khe thẻ SD → không cắm thẻ SD.</li>
+    <li><b>GPIO3, GPIO46</b> là chân strapping nhưng an toàn khi làm output cho driver (đầu vào driver kéo xuống). Bánh giật lúc bật nguồn → thêm trở 10 kΩ từ IN xuống GND.</li>
+    <li><b>GPIO38</b> lấy từ chân đèn nền: BLK của màn nối thẳng 3V3, độ sáng cố định.</li>
+  </ul>
+  <h3>Phương án thay thế</h3>
+  <ul>
+    <li>Muốn giữ chỉnh độ sáng: BLK về GPIO38, IN4 chuyển sang <b>GPIO48</b> và đặt <code>BUILTIN_LED_GPIO GPIO_NUM_NC</code> (mất LED RGB).</li>
+    <li>Muốn thêm servo đầu/tay sau này: gắn PCA9685 vào bus I2C của camera (GPIO4/5), cần sửa code để dùng chung bus.</li>
+  </ul>
+</section>
+
+<!-- ============ NGUỒN ============ -->
+<section role="tabpanel" id="nguon" class="band" hidden>
+  <div class="note"><b>Lỗi hay gặp nhất:</b> động cơ khởi động kéo sụt áp làm ESP32 reset (brownout). Tách nguồn logic và nguồn động cơ, chỉ nối chung GND.</div>
+  <h2>Phương án đề xuất: pin 2S</h2>
+  <ol>
+    <li><b>Pin 2S Li-ion 7.4 V</b> (2 × 18650) + mạch BMS/sạc 2S.</li>
+    <li><b>Buck 5 V ≥ 3 A</b> từ VBAT → chân <b>5V</b> của ESP32 và <b>VIN</b> của MAX98357. 3V3 cho màn và mic lấy từ chân 3V3 của mạch (LDO onboard).</li>
+    <li><b>Driver động cơ (+)</b>: động cơ giảm tốc 3–6 V (N20, TT) → dùng buck thứ hai đặt 5–6 V; hoặc nối thẳng VBAT và đặt <code>MOTOR_MAX_PERCENT</code> ≈ 70 để điện áp trung bình không vượt định mức.</li>
+    <li><b>GND</b> của pin, buck, ESP32, ampli, driver về <b>một điểm chung</b> (hình sao).</li>
+  </ol>
+  <h2>Phương án gọn: pin 1S</h2>
+  <p>1 cell 18650 + module sạc/boost 5 V 2–3 A cho logic; driver động cơ lấy trực tiếp 3.7–4.2 V. Động cơ 6 V sẽ chạy chậm hơn nhưng ổn định.</p>
+  <h2>Chống nhiễu</h2>
+  <ul>
+    <li>Tụ 470–1000 µF ngay chân 5V của ESP32; tụ 100 nF hàn ngang hai chân mỗi động cơ.</li>
+    <li>Dây động cơ xoắn đôi, đi xa micro INMP441 và xa dây I2S.</li>
+    <li>Khi cắm USB để nạp, rút pin hoặc kiểm tra mạch có diode chống ngược ở 5V, tránh hai nguồn đấu vào nhau.</li>
+  </ul>
+  <h2>Vật tư phụ cần mua thêm</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Món</th><th>Số lượng</th><th>Dùng cho</th></tr></thead><tbody>
+    <tr><td>Pin 18650 + đế pin 2S</td><td>2</td><td>Nguồn chính 7.4 V</td></tr>
+    <tr><td>Mạch BMS/sạc 2S (cổng USB-C nếu có)</td><td>1</td><td>Sạc và bảo vệ pin</td></tr>
+    <tr><td>Buck DC-DC 5 V ≥ 3 A (ví dụ loại MP1584 / LM2596 mini)</td><td>1–2</td><td>Logic + ampli; thêm 1 nếu cấp riêng cho động cơ</td></tr>
+    <tr><td>Công tắc gạt</td><td>1</td><td>Ngắt pin</td></tr>
+    <tr><td>Tụ hoá 470–1000 µF / 16 V</td><td>1–2</td><td>Chân 5V của ESP32, chân + của driver</td></tr>
+    <tr><td>Tụ gốm 100 nF</td><td>2–4</td><td>Hàn ngang chân động cơ</td></tr>
+    <tr><td>Điện trở 10 kΩ</td><td>4</td><td>Dự phòng kéo IN xuống GND nếu bánh giật lúc bật</td></tr>
+    <tr><td>Loa 4–8 Ω, 2–3 W</td><td>1</td><td>MAX98357A</td></tr>
+    <tr><td>Dây silicon 24–28 AWG nhiều màu, ống co nhiệt</td><td>—</td><td>Đi dây theo bảng màu ở tab Sơ đồ</td></tr>
+  </tbody></table></div>
+  <p class="lede" style="font-size:14px">Lưu ý: mạch không còn chân trống để đo điện áp pin, nên robot không tự báo pin yếu — BMS sẽ ngắt khi pin cạn.</p>
+  <h2>Ước lượng dòng (tham khảo)</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Khối</th><th>Dòng ước lượng</th><th>Nguồn</th></tr></thead><tbody>
+    <tr><td>ESP32-S3 + Wi-Fi + camera + màn</td><td>0.3–0.5 A đỉnh</td><td>5V</td></tr>
+    <tr><td>MAX98357 + loa 3 W</td><td>đến ~0.7 A khi to</td><td>5V</td></tr>
+    <tr><td>2 động cơ giảm tốc nhỏ</td><td>0.1–0.5 A mỗi cái, kẹt có thể ~1 A</td><td>nguồn động cơ</td></tr>
+  </tbody></table></div>
+  <p class="lede" style="font-size:14px">Con số ước lượng chung cho linh kiện loại này; đo thực tế bằng đồng hồ khi chạy thử.</p>
+</section>
+
+<!-- ============ CODE ============ -->
+<section role="tabpanel" id="code" class="band" hidden>
+  <p style="margin-top:0">Tạo thư mục <code>main/boards/walle-s3cam/</code> trong repo xiaozhi-esp32 với các file dưới đây. Đây là mã mẫu viết theo API Xiaozhi bản cuối 11/2026 — chưa được build thử trên mạch thật; lỗi biên dịch nào cứ ghi vào tab Ghi chú.</p>
+
+  <div class="code"><header><b>config.h</b><button class="btn ghost cp">Copy</button></header><pre><code>#ifndef _BOARD_CONFIG_H_
+#define _BOARD_CONFIG_H_
+
+#include &lt;driver/gpio.h&gt;
+#include &lt;driver/ledc.h&gt;
+
+#define AUDIO_INPUT_SAMPLE_RATE  16000
+#define AUDIO_OUTPUT_SAMPLE_RATE 24000
+#define AUDIO_I2S_METHOD_SIMPLEX
+
+// INMP441
+#define AUDIO_I2S_MIC_GPIO_WS   GPIO_NUM_1
+#define AUDIO_I2S_MIC_GPIO_SCK  GPIO_NUM_2
+#define AUDIO_I2S_MIC_GPIO_DIN  GPIO_NUM_42
+// MAX98357A
+#define AUDIO_I2S_SPK_GPIO_DOUT GPIO_NUM_39
+#define AUDIO_I2S_SPK_GPIO_BCLK GPIO_NUM_40
+#define AUDIO_I2S_SPK_GPIO_LRCK GPIO_NUM_41
+
+#define BUILTIN_LED_GPIO        GPIO_NUM_48
+#define BOOT_BUTTON_GPIO        GPIO_NUM_0
+#define TOUCH_BUTTON_GPIO       GPIO_NUM_NC
+#define VOLUME_UP_BUTTON_GPIO   GPIO_NUM_NC
+#define VOLUME_DOWN_BUTTON_GPIO GPIO_NUM_NC
+
+// Camera OV3660 (cùng chân với board bread-compact-wifi-s3cam)
+#define CAMERA_PIN_D0 GPIO_NUM_11
+#define CAMERA_PIN_D1 GPIO_NUM_9
+#define CAMERA_PIN_D2 GPIO_NUM_8
+#define CAMERA_PIN_D3 GPIO_NUM_10
+#define CAMERA_PIN_D4 GPIO_NUM_12
+#define CAMERA_PIN_D5 GPIO_NUM_18
+#define CAMERA_PIN_D6 GPIO_NUM_17
+#define CAMERA_PIN_D7 GPIO_NUM_16
+#define CAMERA_PIN_XCLK GPIO_NUM_15
+#define CAMERA_PIN_PCLK GPIO_NUM_13
+#define CAMERA_PIN_VSYNC GPIO_NUM_6
+#define CAMERA_PIN_HREF GPIO_NUM_7
+#define CAMERA_PIN_SIOC GPIO_NUM_5
+#define CAMERA_PIN_SIOD GPIO_NUM_4
+#define CAMERA_PIN_PWDN GPIO_NUM_NC
+#define CAMERA_PIN_RESET GPIO_NUM_NC
+#define XCLK_FREQ_HZ 20000000
+
+// LCD 1.54" ST7789 240x240
+#define DISPLAY_BACKLIGHT_PIN GPIO_NUM_NC   // BLK nối 3V3, GPIO38 dành cho động cơ
+#define DISPLAY_MOSI_PIN      GPIO_NUM_20
+#define DISPLAY_CLK_PIN       GPIO_NUM_19
+#define DISPLAY_DC_PIN        GPIO_NUM_47
+#define DISPLAY_RST_PIN       GPIO_NUM_21
+#define DISPLAY_CS_PIN        GPIO_NUM_45   // màn 7 chân: GPIO_NUM_NC
+
+#define LCD_TYPE_ST7789_SERIAL
+#define DISPLAY_WIDTH   240
+#define DISPLAY_HEIGHT  240
+#define DISPLAY_MIRROR_X false
+#define DISPLAY_MIRROR_Y false
+#define DISPLAY_SWAP_XY false
+#define DISPLAY_INVERT_COLOR    true
+#define DISPLAY_RGB_ORDER  LCD_RGB_ELEMENT_ORDER_RGB
+#define DISPLAY_OFFSET_X  0
+#define DISPLAY_OFFSET_Y  0
+#define DISPLAY_BACKLIGHT_OUTPUT_INVERT false
+#define DISPLAY_SPI_MODE 0                   // màn 7 chân: 3
+
+// Mini L298N (MX1508) — 2 động cơ
+#define MOTOR_LEFT_IN1   GPIO_NUM_14
+#define MOTOR_LEFT_IN2   GPIO_NUM_3
+#define MOTOR_RIGHT_IN1  GPIO_NUM_46
+#define MOTOR_RIGHT_IN2  GPIO_NUM_38
+#define MOTOR_LEFT_DIR   1     // quay ngược chiều mong muốn -> đổi thành -1
+#define MOTOR_RIGHT_DIR  1
+#define MOTOR_MAX_PERCENT 100  // 70 nếu cấp VBAT 7.4V cho động cơ 6V
+#define MOTOR_PWM_FREQ_HZ 15000
+#define MOTOR_LEDC_TIMER  LEDC_TIMER_1        // TIMER_0 dành cho XCLK camera
+#define MOTOR_LEDC_FIRST_CHANNEL LEDC_CHANNEL_2 // dùng kênh 2..5
+
+#endif // _BOARD_CONFIG_H_</code></pre></div>
+
+  <div class="code"><header><b>motor_controller.h</b><button class="btn ghost cp">Copy</button></header><pre><code>#ifndef WALLE_MOTOR_CONTROLLER_H
+#define WALLE_MOTOR_CONTROLLER_H
+
+#include &lt;cstdlib&gt;
+#include &lt;string&gt;
+#include &lt;driver/ledc.h&gt;
+#include &lt;esp_timer.h&gt;
+#include "mcp_server.h"
+#include "config.h"
+
+class MotorController {
+public:
+    MotorController() {
+        ledc_timer_config_t timer = {};
+        timer.speed_mode = LEDC_LOW_SPEED_MODE;
+        timer.duty_resolution = LEDC_TIMER_10_BIT;
+        timer.timer_num = MOTOR_LEDC_TIMER;
+        timer.freq_hz = MOTOR_PWM_FREQ_HZ;
+        timer.clk_cfg = LEDC_AUTO_CLK;
+        ESP_ERROR_CHECK(ledc_timer_config(&amp;timer));
+
+        const gpio_num_t pins[4] = {MOTOR_LEFT_IN1, MOTOR_LEFT_IN2,
+                                    MOTOR_RIGHT_IN1, MOTOR_RIGHT_IN2};
+        for (int i = 0; i &lt; 4; i++) {
+            ledc_channel_config_t ch = {};
+            ch.gpio_num = pins[i];
+            ch.speed_mode = LEDC_LOW_SPEED_MODE;
+            ch.channel = static_cast&lt;ledc_channel_t&gt;(MOTOR_LEDC_FIRST_CHANNEL + i);
+            ch.timer_sel = MOTOR_LEDC_TIMER;
+            ch.duty = 0;
+            ch.hpoint = 0;
+            ESP_ERROR_CHECK(ledc_channel_config(&amp;ch));
+        }
+
+        esp_timer_create_args_t args = {};
+        args.callback = [](void* arg) { static_cast&lt;MotorController*&gt;(arg)-&gt;Stop(); };
+        args.arg = this;
+        args.name = "motor_stop";
+        ESP_ERROR_CHECK(esp_timer_create(&amp;args, &amp;stop_timer_));
+
+        RegisterTools();
+    }
+
+    // left/right: -100..100 (%), tự dừng sau duration_ms
+    void Drive(int left, int right, int duration_ms) {
+        esp_timer_stop(stop_timer_);
+        SetMotor(0, left);
+        SetMotor(1, right);
+        if (duration_ms &gt; 0) {
+            esp_timer_start_once(stop_timer_, (uint64_t)duration_ms * 1000);
+        }
+    }
+
+    void Stop() { SetMotor(0, 0); SetMotor(1, 0); }
+
+private:
+    esp_timer_handle_t stop_timer_ = nullptr;
+
+    void SetMotor(int index, int speed) {
+        speed *= (index == 0) ? MOTOR_LEFT_DIR : MOTOR_RIGHT_DIR;
+        int pct = std::abs(speed);
+        if (pct &gt; MOTOR_MAX_PERCENT) pct = MOTOR_MAX_PERCENT;
+        uint32_t duty = (1023u * pct) / 100u;
+        auto a = static_cast&lt;ledc_channel_t&gt;(MOTOR_LEDC_FIRST_CHANNEL + index * 2);
+        auto b = static_cast&lt;ledc_channel_t&gt;(MOTOR_LEDC_FIRST_CHANNEL + index * 2 + 1);
+        ledc_set_duty(LEDC_LOW_SPEED_MODE, a, speed &gt; 0 ? duty : 0);
+        ledc_update_duty(LEDC_LOW_SPEED_MODE, a);
+        ledc_set_duty(LEDC_LOW_SPEED_MODE, b, speed &lt; 0 ? duty : 0);
+        ledc_update_duty(LEDC_LOW_SPEED_MODE, b);
+    }
+
+    void RegisterTools() {
+        auto&amp; mcp = McpServer::GetInstance();
+        mcp.AddTool("self.robot.move",
+            "Move the Wall-E robot on its two wheels. direction: forward, backward, "
+            "left (spin left in place) or right (spin right in place). speed: percent. "
+            "duration_ms: how long to move; the robot stops automatically afterwards.",
+            PropertyList({
+                Property("direction", kPropertyTypeString),
+                Property("speed", kPropertyTypeInteger, 70, 30, 100),
+                Property("duration_ms", kPropertyTypeInteger, 800, 100, 3000),
+            }),
+            [this](const PropertyList&amp; p) -&gt; ReturnValue {
+                std::string dir = p["direction"].value&lt;std::string&gt;();
+                int s = p["speed"].value&lt;int&gt;();
+                int ms = p["duration_ms"].value&lt;int&gt;();
+                if (dir == "forward")       Drive(s, s, ms);
+                else if (dir == "backward") Drive(-s, -s, ms);
+                else if (dir == "left")     Drive(-s, s, ms);
+                else if (dir == "right")    Drive(s, -s, ms);
+                else return std::string("Invalid direction. Use forward, backward, left or right.");
+                return true;
+            });
+
+        mcp.AddTool("self.robot.stop", "Stop both wheels immediately.", PropertyList(),
+            [this](const PropertyList&amp;) -&gt; ReturnValue { Stop(); return true; });
+    }
+};
+
+#endif // WALLE_MOTOR_CONTROLLER_H</code></pre></div>
+
+  <h3>walle_s3cam_board.cc</h3>
+  <ol>
+    <li>Chép <code>main/boards/bread-compact-wifi-s3cam/compact_wifi_board_s3cam.cc</code> thành <code>main/boards/walle-s3cam/walle_s3cam_board.cc</code>.</li>
+    <li>Đổi <code>#include "lamp_controller.h"</code> thành <code>#include "motor_controller.h"</code>.</li>
+    <li>Đổi tên lớp <code>CompactWifiBoardS3Cam</code> → <code>WallES3CamBoard</code> (cả hàm dựng, <code>TAG</code> và dòng <code>DECLARE_BOARD</code>). Nếu có dòng tạo <code>LampController</code>, xoá đi.</li>
+    <li>Thêm thành viên và khởi tạo động cơ ở cuối hàm dựng, sau <code>InitializeCamera()</code>:</li>
+  </ol>
+  <div class="code"><header><b>đoạn thêm vào lớp</b><button class="btn ghost cp">Copy</button></header><pre><code>    MotorController* motors_ = nullptr;   // thêm vào phần private
+
+    // cuối hàm dựng WallES3CamBoard():
+    motors_ = new MotorController();</code></pre></div>
+
+  <div class="code"><header><b>config.json</b><button class="btn ghost cp">Copy</button></header><pre><code>{
+    "type": "walle-s3cam",
+    "target": "esp32s3",
+    "builds": [
+        {
+            "name": "walle-s3cam",
+            "build_options": {
+                "camera_hmirror": false,
+                "camera_vflip": false
+            }
+        }
+    ]
+}</code></pre></div>
+  <p>Kiểu màn được khai báo cứng trong <code>config.h</code> (ST7789 240×240), nên không cần chọn <i>LCD Type</i> trong menuconfig. <b>Màn 7 chân</b> (không có CS): trong <code>config.h</code> đổi <code>DISPLAY_CS_PIN</code> thành <code>GPIO_NUM_NC</code> và <code>DISPLAY_SPI_MODE</code> thành <code>3</code>. Ảnh camera lộn ngược hoặc bị lật gương: đặt <code>camera_vflip</code> / <code>camera_hmirror</code> = true (tuỳ cách lắp OV3660).</p>
+
+  <div class="code"><header><b>main/Kconfig.projbuild — thêm board</b><button class="btn ghost cp">Copy</button></header><pre><code># Trong khối "choice BOARD_TYPE", thêm:
+    config BOARD_TYPE_WALLE_S3CAM
+        bool "Wall-E S3 CAM (N16R8 + OV3660 + L298N mini)"
+        depends on IDF_TARGET_ESP32S3</code></pre></div>
+
+  <div class="code"><header><b>main/CMakeLists.txt — thêm nhánh</b><button class="btn ghost cp">Copy</button></header><pre><code>elseif(CONFIG_BOARD_TYPE_WALLE_S3CAM)
+    set(BOARD_DIR "walle-s3cam")
+    set(BUILTIN_TEXT_FONT font_noto_sans_basic_16_4)
+    set(BUILTIN_ICON_FONT font_material_symbols_16_4)
+    set(DEFAULT_EMOJI_COLLECTION noto-color-emoji_64)</code></pre></div>
+  <p class="lede" style="font-size:14px">Nếu chữ tiếng Việt trên màn hiện ô vuông, đổi <code>BUILTIN_TEXT_FONT</code> sang font có dấu tiếng Việt — xem nhánh ngôn ngữ <code>vi-VN</code> trong cùng file CMakeLists.</p>
+</section>
+
+<!-- ============ CÁC BƯỚC ============ -->
+<section role="tabpanel" id="cac-buoc" class="band" hidden>
+  <ol class="steps">
+    <li><b>Kiểm tra linh kiện.</b> Màn 7 hay 8 chân; động cơ loại mấy volt; mạch có khe SD không. Ghi vào tab Ghi chú.</li>
+    <li><b>Hàn từng khối, thử từng khối.</b> Thứ tự: nguồn → màn → loa + mic → camera → động cơ sau cùng. Dùng bảng dây ở tab Sơ đồ để tick.</li>
+    <li><b>Kiểm tra trước khi cấp điện lần đầu.</b> Đồng hồ thang thông mạch: 5V–GND, 3V3–GND, VBAT–GND không được chập. Đo đầu ra buck đúng 5.0–5.2 V <i>trước</i> khi nối vào ESP32. Cấp điện lần đầu khi chưa nối động cơ; nếu có nguồn bàn thì giới hạn dòng khoảng 1 A.</li>
+    <li><b>Cài ESP-IDF</b> nhánh <code>release/v6.1</code> (tối thiểu v6.0.1; ESP-IDF 5.x không còn được hỗ trợ). Trên Windows dùng ESP-IDF Installer hoặc extension ESP-IDF cho VS Code.</li>
+    <li><b>Lấy mã nguồn:</b> <code>git clone https://github.com/78/xiaozhi-esp32.git</code>, rồi tạo board theo tab Mã nguồn.</li>
+    <li><b>Build:</b> <code>python scripts/build.py walle-s3cam --language vi-VN</code><br>hoặc thủ công: <code>idf.py set-target esp32s3</code> → <code>idf.py menuconfig</code> (Xiaozhi Assistant → Board Type → <i>Wall-E S3 CAM</i>) → <code>idf.py build</code>.</li>
+    <li><b>Nạp:</b> cắm cáp vào cổng <b>COM</b> (không phải cổng USB native), <code>idf.py -p COM5 flash monitor</code> (thay COM5 bằng cổng của bạn). Không nhận: giữ BOOT, nhấn RST, thả BOOT. Thiếu driver thì cài CH340/CH343.</li>
+    <li><b>Đọc log khởi động:</b> cần thấy cảm biến camera PID 0x3660, màn sáng, không reset lặp. Lỗi camera → kiểm tra chiều cáp FPC.</li>
+    <li><b>Wi-Fi:</b> lần đầu mạch phát Wi-Fi tên <code>Xiaozhi-XXXX</code>; kết nối bằng điện thoại, mở <code>192.168.4.1</code>, chọn mạng nhà.</li>
+    <li><b>Kích hoạt:</b> robot đọc và hiện mã 6 số → đăng nhập xiaozhi.me → Console → thêm thiết bị bằng mã. Trong phần cấu hình agent: đặt tên Wall-E, ngôn ngữ tiếng Việt, chọn giọng, viết vai trò (mẫu bên dưới).</li>
+    <li><b>Thử lệnh:</b> "đi tới một giây", "quay trái", "dừng lại", "bạn nhìn thấy gì". Bánh chạy ngược → đổi <code>MOTOR_LEFT_DIR</code>/<code>MOTOR_RIGHT_DIR</code>.</li>
+    <li><b>Từ đánh thức:</b> bản build tiếng Việt mặc định dùng "Hi ESP" (ngoài tiếng Trung, build.py chọn mặc định này); cũng có thể bấm nút BOOT để bắt đầu nói.</li>
+    <li><b>Tuỳ chọn:</b> từ đánh thức riêng — menuconfig → Wake Word → "Multinet model (Custom Wake Word)" và nhập cụm từ; hoặc tự host server Xiaozhi (có dự án cộng đồng) rồi đổi OTA URL.</li>
+  </ol>
+  <div class="code"><header><b>Mẫu vai trò cho agent</b><button class="btn ghost cp">Copy</button></header><pre><code>Bạn là Wall-E, một robot nhỏ trên bàn làm việc, tò mò, hiền lành, nói tiếng Việt ngắn gọn và vui vẻ.
+Bạn có camera: khi được hỏi nhìn thấy gì, hãy chụp ảnh rồi mô tả.
+Bạn có hai bánh xe: dùng công cụ self.robot.move để đi tới, lùi, quay trái, quay phải; dùng self.robot.stop để dừng.
+Mỗi lần chỉ di chuyển ngắn (dưới 3 giây) và luôn báo cho người dùng biết bạn sắp làm gì.</code></pre></div>
+  <h2>Gỡ lỗi nhanh</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Hiện tượng</th><th>Kiểm tra</th></tr></thead><tbody>
+    <tr><td>Camera init failed</td><td>Chiều cáp FPC; thử <code>XCLK_FREQ_HZ</code> 10 MHz; không cắm thẻ SD</td></tr>
+    <tr><td>Màn trắng / đen</td><td>Màn 7 chân → <code>_7PIN</code> + SPI mode 3, CS = NC; thử đổi <code>DISPLAY_INVERT_COLOR</code></td></tr>
+    <tr><td>Reset khi động cơ chạy</td><td>Nguồn: tách buck, thêm tụ, GND chung một điểm</td></tr>
+    <tr><td>Không nghe tiếng nói</td><td>INMP441: L/R nối GND, WS/SCK/SD đúng chân, nguồn 3V3</td></tr>
+    <tr><td>Loa rè, ù</td><td>VIN 5V sạch, GND chung; giảm GAIN</td></tr>
+    <tr><td>Không thấy cổng COM</td><td>Cáp có dây dữ liệu; driver CH340/CH343; giữ BOOT khi cắm</td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- ============ GHI CHÚ ============ -->
+<section role="tabpanel" id="ghi-chu" class="band" hidden>
+  <p style="margin-top:0">Ghi kết quả thử, số đo, lỗi log… Nội dung tự lưu trong trình duyệt này. Muốn mình chỉnh tiếp, bấm Copy rồi dán vào chat.</p>
+  <textarea id="notes" placeholder="Ví dụ: Màn của mình là loại 7 chân. Động cơ N20 6V. Log: …"></textarea>
+  <p><button class="btn" id="cpNotes">Copy ghi chú</button> <span id="saved" class="lede" style="font-size:14px"></span></p>
+  <h2>Câu hỏi còn mở</h2>
+  <ul>
+    <li>Màn 1.54" là loại 7 chân hay 8 chân?</li>
+    <li>Động cơ giảm tốc loại nào, điện áp định mức bao nhiêu?</li>
+    <li>Dùng pin 1S hay 2S?</li>
+    <li>Có muốn thêm servo cho đầu/tay sau này không (ảnh hưởng cách chia bus I2C)?</li>
+  </ul>
+</section>
+
+<script>
+{
+const NET={'3V3':'#d9730d','5V':'#c4161c','VBAT':'#7a0f2e','GND':'#2b2b2b'};
+const COL={cam:['#f28c28','cam'],vang:['#d4a800','vàng'],xla:['#1f9d55','xanh lá'],xdu:['#1e6fd9','xanh dương'],tim:['#8a4fd1','tím'],xam:['#7d838c','xám'],nau:['#8b5a2b','nâu']};
+const GROUPS=[['lcd','Màn 1.54"'],['mic','Micro INMP441'],['spk','Ampli MAX98357'],['mot','Driver động cơ'],['pwr','Nguồn']];
+// dây tín hiệu: nhóm, module y, esp y, cạnh (L/R), lane x, màu, chân module, chân esp, ghi chú
+const SIG=[
+ ['lcd',190,240,'L',440,'cam','SCL (SCK)','GPIO19',''],
+ ['lcd',220,270,'L',415,'vang','SDA (MOSI)','GPIO20',''],
+ ['lcd',250,300,'L',390,'xla','RES','GPIO21',''],
+ ['lcd',280,330,'L',365,'xdu','DC','GPIO47',''],
+ ['lcd',310,360,'L',340,'tim','CS','GPIO45','Chỉ màn 8 chân'],
+ ['mic',540,470,'L',380,'cam','WS','GPIO1',''],
+ ['mic',570,500,'L',405,'vang','SCK','GPIO2',''],
+ ['mic',600,530,'L',430,'xla','SD','GPIO42',''],
+ ['spk',190,240,'R',780,'xdu','DIN','GPIO39',''],
+ ['spk',220,270,'R',805,'tim','BCLK','GPIO40',''],
+ ['spk',250,300,'R',830,'xam','LRC','GPIO41',''],
+ ['mot',450,470,'R',800,'cam','IN1','GPIO14','Động cơ trái A'],
+ ['mot',480,500,'R',820,'vang','IN2','GPIO3','Động cơ trái B'],
+ ['mot',510,530,'R',840,'xla','IN3','GPIO46','Động cơ phải A'],
+ ['mot',540,560,'R',860,'xdu','IN4','GPIO38','Động cơ phải B'],
+];
+// chân nguồn: nhóm, x, y, hướng stub (-1 trái, 1 phải), net hoặc ghi chú, chân, mô tả nối
+const PWR=[
+ ['lcd',260,130,1,'GND','GND (màn)','GND chung'],['lcd',260,160,1,'3V3','VCC (màn)','3V3 của mạch'],['lcd',260,340,1,'3V3','BLK (màn)','3V3 — đèn nền luôn sáng'],
+ ['mic',260,450,1,'3V3','VDD (mic)','3V3 của mạch'],['mic',260,480,1,'GND','GND (mic)','GND chung'],['mic',260,510,1,'GND','L/R (mic)','GND — chọn kênh trái'],
+ ['spk',940,130,-1,'5V','VIN (ampli)','5V từ buck'],['spk',940,160,-1,'GND','GND (ampli)','GND chung'],
+ ['mot',940,580,-1,'VBAT','+ / VCC (driver)','Nguồn động cơ (xem tab Nguồn)'],['mot',940,610,-1,'GND','− / GND (driver)','GND chung — bắt buộc'],
+];
+const s=document.getElementById('dia');let g='';
+const box=(x,y,w,h,t,sub,grp,cls='box')=>`<g data-g="${grp}"><rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text class="t" x="${x+w/2}" y="${y+24}" text-anchor="middle">${t}</text>${sub?`<text class="s" x="${x+w/2}" y="${y+42}" text-anchor="middle">${sub}</text>`:''}</g>`;
+const flag=(x,y,dir,net,grp)=>{const w=net.length*8+16,x0=dir>0?x:x-w;return `<g class="flag" data-g="${grp}"><line x1="${dir>0?x-26:x+26}" y1="${y}" x2="${x}" y2="${y}" stroke="${NET[net]}" stroke-width="3"/><rect x="${x0}" y="${y-10}" width="${w}" height="20" rx="4" fill="${NET[net]}"/><text x="${x0+w/2}" y="${y+4}" text-anchor="middle">${net}</text></g>`};
+const pinL=(x,y,label,grp,anchor)=>`<g data-g="${grp}"><circle class="pin" cx="${x}" cy="${y}" r="3.5"/><text x="${anchor==='end'?x-8:x+8}" y="${y+4}" text-anchor="${anchor}">${label}</text></g>`;
+// module boxes
+g+=box(80,90,180,280,'Màn 1.54" ST7789','240×240, SPI','lcd');
+g+=box(80,398,180,222,'Micro INMP441','I2S vào','mic');
+g+=box(940,90,190,250,'Ampli MAX98357A','I2S ra','spk');
+g+=box(940,398,190,242,'Mini L298N','(MX1508)','mot');
+g+=box(500,180,220,470,'ESP32-S3 N16R8 CAM','WROOM, 16 MB / 8 MB','all','esp');
+g+=`<g data-g="all"><rect x="566" y="560" width="88" height="56" rx="6" fill="none" stroke="var(--ink)" stroke-dasharray="4 3"/><text class="s" x="610" y="584" text-anchor="middle">OV3660</text><text class="s" x="610" y="600" text-anchor="middle">socket FPC</text></g>`;
+// signal wires
+for(const w of SIG){const [grp,my,ey,side,lane,c,mp,ep]=w,col=COL[c][0];
+ const mx=side==='L'?260:940,ex=side==='L'?500:720;
+ g+=`<path class="w" data-g="${grp}" stroke="${col}" d="M${mx} ${my}H${lane}V${ey}H${ex}"/>`;
+ g+=pinL(mx,my,mp,grp,side==='L'?'end':'start');
+ g+=pinL(ex,ey,ep.replace('GPIO','IO'),grp,side==='L'?'start':'end');
+}
+for(const p of PWR){const [grp,x,y,dir,net,pin]=p;g+=pinL(x,y,pin.split(' (')[0],grp,dir>0?'end':'start');g+=flag(x+dir*36,y,dir,net,grp)}
+// unused pins
+g+=pinL(940,280,'SD — để trống','spk','start')+pinL(940,310,'GAIN — để trống','spk','start');
+// ESP power pins at bottom
+[['5V',540,'5V'],['3V3',610,'3V3'],['GND',680,'GND']].forEach(([l,x,n])=>{g+=`<g data-g="pwr"><circle class="pin" cx="${x}" cy="650" r="3.5"/><text x="${x}" y="640" text-anchor="middle">${l}</text><line x1="${x}" y1="650" x2="${x}" y2="690" stroke="${NET[n]}" stroke-width="3"/><rect x="${x-22}" y="690" width="44" height="20" rx="4" fill="${NET[n]}"/><text x="${x}" y="704" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:12px">${n}</text></g>`});
+// speaker
+g+=`<g data-g="spk"><path class="w" stroke="#c4161c" d="M1130 200H1175"/><path class="w" stroke="#2b2b2b" d="M1130 240H1175"/><text x="1136" y="194">+</text><text x="1136" y="234">−</text><rect class="box" x="1175" y="192" width="22" height="56"/><path class="box" d="M1197 192L1235 168V272L1197 248Z"/><text class="s" x="1205" y="292" text-anchor="middle">Loa 4–8 Ω</text></g>`;
+// motors
+const motor=(y1,y2,cy,lab)=>`<g data-g="mot"><path class="w" stroke="#c4161c" d="M1130 ${y1}H1168V${cy-12}H1190"/><path class="w" stroke="#2b2b2b" d="M1130 ${y2}H1160V${cy+12}H1190"/><circle class="box" cx="1216" cy="${cy}" r="26"/><text class="t" x="1216" y="${cy+5}" text-anchor="middle">M</text><text class="s" x="1216" y="${cy+44}" text-anchor="middle">${lab}</text></g>`;
+g+=pinL(1130,470,'MOTOR-A','mot','end')+pinL(1130,500,'','mot','end')+pinL(1130,560,'MOTOR-B','mot','end')+pinL(1130,590,'','mot','end');
+g+=motor(470,500,476,'Động cơ trái')+motor(560,590,586,'Động cơ phải');
+// power section
+g+=box(80,740,230,90,'Pin 2S 7.4 V + BMS','2 × 18650','pwr');
+g+=box(400,740,230,90,'Buck 5 V ≥ 3 A','từ VBAT','pwr');
+g+=pinL(310,770,'+','pwr','end')+`<g data-g="pwr"><path class="w" stroke="${NET.VBAT}" d="M310 770H400"/><path class="w" stroke="${NET.VBAT}" d="M355 770V735"/><rect x="329" y="716" width="52" height="20" rx="4" fill="${NET.VBAT}"/><text x="355" y="730" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:12px">VBAT</text></g>`+pinL(310,805,'−','pwr','end')+flag(346,805,1,'GND','pwr');
+g+=pinL(400,770,'IN+','pwr','start');
+g+=pinL(630,770,'OUT+','pwr','end')+flag(666,770,1,'5V','pwr')+pinL(630,805,'GND','pwr','end')+flag(666,805,1,'GND','pwr');
+g+=`<text class="s" x="760" y="776">Nhãn cùng tên = cùng một điểm nối.</text><text class="s" x="760" y="796">Động cơ 6 V: thêm buck thứ hai 5–6 V cho driver,</text><text class="s" x="760" y="814">hoặc nối VBAT và đặt MOTOR_MAX_PERCENT ≈ 70.</text>`;
+s.innerHTML=g;
+// chips
+const chips=document.getElementById('chips');let cur=null;
+chips.innerHTML='<button data-f="">Tất cả</button>'+GROUPS.map(([k,n])=>`<button data-f="${k}">${n}</button>`).join('');
+const focus=f=>{cur=f||null;s.classList.toggle('focus',!!cur);s.querySelectorAll('[data-g]').forEach(e=>e.classList.toggle('on',!cur||e.dataset.g===cur||e.dataset.g==='all'));chips.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.f||null)===cur))};
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b)focus(b.dataset.f)});
+s.addEventListener('click',e=>{const t=e.target.closest('[data-g]');if(t&&t.dataset.g!=='all')focus(cur===t.dataset.g?'':t.dataset.g)});
+focus('');
+// wire table
+const GN=Object.fromEntries(GROUPS);
+const rows=[...SIG.map(w=>({id:w[0]+w[6],m:GN[w[0]]+' · '+w[6],to:'ESP32 '+w[7],c:COL[w[5]],n:w[8]})),
+ ...PWR.map(p=>({id:p[0]+p[5],m:GN[p[0]]+' · '+p[5].split(' (')[0],to:p[6],c:[NET[p[4]],{GND:'đen','3V3':'cam (3V3)','5V':'đỏ',VBAT:'đỏ'}[p[4]]],n:''})),
+ {id:'motA',m:'Driver · MOTOR-A',to:'Động cơ trái (2 dây)',c:['#c4161c','đỏ/đen'],n:'Hàn tụ 100 nF ngang 2 chân động cơ'},
+ {id:'motB',m:'Driver · MOTOR-B',to:'Động cơ phải (2 dây)',c:['#c4161c','đỏ/đen'],n:'Hàn tụ 100 nF ngang 2 chân động cơ'},
+ {id:'spkO',m:'Ampli · + / −',to:'Loa 4–8 Ω',c:['#c4161c','đỏ/đen'],n:''},
+ {id:'esp5',m:'ESP32 · 5V',to:'Buck OUT+ (5V)',c:[NET['5V'],'đỏ'],n:'Tụ 470–1000 µF gần chân'},
+ {id:'espG',m:'ESP32 · GND',to:'GND chung',c:[NET.GND,'đen'],n:''},
+ {id:'bat',m:'Pin · + / −',to:'Buck IN+, driver +, GND chung',c:[NET.VBAT,'đỏ/đen'],n:'Qua công tắc nguồn'}];
+let done={};try{done=JSON.parse(localStorage.getItem('walle-wires')||'{}')}catch(e){}
+const tb=document.querySelector('#wt tbody');
+const renderT=()=>{tb.innerHTML=rows.map(r=>`<tr class="${done[r.id]?'done':''}"><td><input type="checkbox" data-id="${r.id}" aria-label="Đã hàn ${r.m}" ${done[r.id]?'checked':''}></td><td class="k">${r.m}</td><td>${r.to}</td><td><span class="sw" style="background:${r.c[0]}"></span>${r.c[1]}</td><td>${r.n}</td></tr>`).join('')};
+renderT();
+tb.addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;done[id]=e.target.checked;try{localStorage.setItem('walle-wires',JSON.stringify(done))}catch(_){}e.target.closest('tr').classList.toggle('done',e.target.checked)});
+document.getElementById('resetW').addEventListener('click',()=>{done={};try{localStorage.removeItem('walle-wires')}catch(_){}renderT()});
+// tabs
+const tabs=[...document.querySelectorAll('nav.tabs button')];
+const show=id=>{if(!document.getElementById(id))id='so-do';tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section[role=tabpanel]').forEach(p=>p.hidden=p.id!==id)};
+tabs.forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.tab;show(b.dataset.tab)}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+// copy
+document.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',async()=>{const t=b.closest('.code').querySelector('code').textContent;try{await navigator.clipboard.writeText(t);b.textContent='Đã copy'}catch(_){b.textContent='Không copy được'}setTimeout(()=>b.textContent='Copy',1500)}));
+// notes
+const ta=document.getElementById('notes'),sv=document.getElementById('saved');
+try{ta.value=localStorage.getItem('walle-notes')||''}catch(_){}
+ta.addEventListener('input',()=>{try{localStorage.setItem('walle-notes',ta.value);sv.textContent='Đã lưu trong trình duyệt'}catch(_){sv.textContent='Trình duyệt không cho lưu — hãy copy ra ngoài'}});
+document.getElementById('cpNotes').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(ta.value);e.target.textContent='Đã copy'}catch(_){e.target.textContent='Không copy được'}setTimeout(()=>e.target.textContent='Copy ghi chú',1500)});
+}
+</script>
+</body>
+</html>

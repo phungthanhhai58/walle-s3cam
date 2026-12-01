@@ -1,0 +1,31 @@
+name: Báo lỗi
+description: Robot hoặc firmware không chạy như mong đợi
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Phiên bản firmware
+      description: Xem trên trang cài, ví dụ v1.0.0 hoặc dev-abc1234
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Bộ phận liên quan
+      options: [Màn hình, Camera, Micro, Loa, Động cơ, Wi-Fi / kết nối, Nạp firmware, Khác]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Hiện tượng
+      description: Đã làm gì, mong đợi gì, thực tế ra sao
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log serial
+      description: Dán log từ idf.py monitor hoặc công cụ serial (115200 baud)
+      render: text
