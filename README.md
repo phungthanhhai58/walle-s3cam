@@ -5,8 +5,16 @@ Firmware cho robot Wall-E tự làm trên **ESP32-S3 WROOM N16R8 CAM**, dựa tr
 Mỗi lần đẩy code lên GitHub, GitHub Actions tự build firmware và cập nhật trang cài web
 (GitHub Pages) để nạp firmware trực tiếp từ trình duyệt.
 
+## Liên kết nhanh
+
+| | |
+|---|---|
+| 🔌 **Cài firmware qua trình duyệt** | https://phungthanhhai58.github.io/walle-s3cam/ |
+| 🧭 **Sơ đồ đấu dây, bảng chân, nguồn, các bước** | https://claude.ai/artifact/SyoTUu31F4sbs2nmSCsPwU (bản trong repo: [`site/wiring.html`](site/wiring.html)) |
+| 📦 **Tải file `.bin` các phiên bản** | https://github.com/phungthanhhai58/walle-s3cam/releases |
+| 🛠️ **Bản build của từng PR** | tab **Actions** → chọn lần chạy → mục *Artifacts* |
+
 Phần cứng: OV3660 · màn ST7789 1.54" 240×240 · micro INMP441 · ampli MAX98357A · Mini L298N + 2 động cơ.
-Sơ đồ đấu dây: `site/wiring.html` (trên trang web: `/wiring.html`).
 
 ## Cấu trúc
 
