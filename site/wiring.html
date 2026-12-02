@@ -87,7 +87,7 @@ textarea{width:100%;min-height:260px;font:16px/1.5 Inter,sans-serif;padding:12px
 
 <!-- ============ SƠ ĐỒ ============ -->
 <section role="tabpanel" id="so-do" class="band">
-  <p style="margin-top:0">Mỗi sợi dây tín hiệu có một màu và ghi tên chân ở cả hai đầu. Nhãn nguồn cùng tên (<b>3V3</b>, <b>5V</b>, <b>GND</b>, <b>VBAT</b>) là cùng một điểm nối — đi dây về chung một chỗ. Bấm một nhóm để chỉ sáng dây của nhóm đó.</p>
+  <p style="margin-top:0">Mỗi sợi dây tín hiệu có một màu và ghi tên chân ở cả hai đầu. Nhãn nguồn cùng tên (<b>3V3</b>, <b>5V</b>, <b>GND</b>) là cùng một điểm nối — đi dây về chung một chỗ. Bấm một nhóm để chỉ sáng dây của nhóm đó.</p>
   <div class="chips" id="chips"></div>
   <div class="sheet figwrap"><svg id="dia" viewBox="0 0 1280 860" role="img" aria-label="Sơ đồ đấu dây ESP32-S3 CAM với màn hình, micro, ampli, driver động cơ và nguồn"></svg></div>
   <p class="lede" style="font-size:14px;margin-top:8px">Hình vẽ theo chức năng, không theo vị trí vật lý của header — trên mạch thật, tìm chân theo nhãn in (IO19, IO20…). Camera OV3660 cắm vào socket FPC, không cần hàn.</p>
@@ -166,40 +166,41 @@ textarea{width:100%;min-height:260px;font:16px/1.5 Inter,sans-serif;padding:12px
 
 <!-- ============ NGUỒN ============ -->
 <section role="tabpanel" id="nguon" class="band" hidden>
-  <div class="note"><b>Lỗi hay gặp nhất:</b> động cơ khởi động kéo sụt áp làm ESP32 reset (brownout). Tách nguồn logic và nguồn động cơ, chỉ nối chung GND.</div>
-  <h2>Phương án đề xuất: pin 2S</h2>
+  <div class="note"><b>Lỗi hay gặp nhất:</b> động cơ khởi động kéo sụt áp làm ESP32 reset (brownout). Đặt tụ lớn ở chân 5V của ESP32 và ở chân + của driver, đi dây GND về một điểm chung.</div>
+  <h2>Nguồn đang dùng: 2 cell 18650 song song + PB0A</h2>
   <ol>
-    <li><b>Pin 2S Li-ion 7.4 V</b> (2 × 18650) + mạch BMS/sạc 2S.</li>
-    <li><b>Buck 5 V ≥ 3 A</b> từ VBAT → chân <b>5V</b> của ESP32 và <b>VIN</b> của MAX98357. 3V3 cho màn và mic lấy từ chân 3V3 của mạch (LDO onboard).</li>
-    <li><b>Driver động cơ (+)</b>: động cơ giảm tốc 3–6 V (N20, TT) → dùng buck thứ hai đặt 5–6 V; hoặc nối thẳng VBAT và đặt <code>MOTOR_MAX_PERCENT</code> ≈ 70 để điện áp trung bình không vượt định mức.</li>
-    <li><b>GND</b> của pin, buck, ESP32, ampli, driver về <b>một điểm chung</b> (hình sao).</li>
+    <li><b>2 cell 18650 ghép song song (1S2P)</b>: + nối +, − nối −. Vẫn 3.7 V (3.0–4.2 V), dung lượng gấp đôi. <b>Không ghép nối tiếp</b> — 7.4 V vượt mức chịu của PB0A.</li>
+    <li><b>Trước khi ghép</b>: sạc đầy cả hai cell, hoặc đo cho chênh nhau dưới 0.05 V. Hai cell lệch áp nối thẳng vào nhau sẽ xả dòng lớn sang nhau và nóng lên.</li>
+    <li><b>Pin → công tắc → PB0A (B+ / B−)</b>. PB0A lo sạc qua USB-C, bảo vệ pin và tăng áp ra <b>5 V 2 A</b>.</li>
+    <li><b>PB0A 5V</b> cấp cho: chân <b>5V</b> của ESP32, <b>VIN</b> của MAX98357A và chân <b>+</b> của driver động cơ (N20 3–6 V chạy tốt ở 5 V). 3V3 cho màn và mic lấy từ chân 3V3 của mạch ESP32.</li>
+    <li><b>GND</b> của pin, PB0A, ESP32, ampli, driver về <b>một điểm chung</b> (hình sao).</li>
   </ol>
-  <h2>Phương án gọn: pin 1S</h2>
-  <p>1 cell 18650 + module sạc/boost 5 V 2–3 A cho logic; driver động cơ lấy trực tiếp 3.7–4.2 V. Động cơ 6 V sẽ chạy chậm hơn nhưng ổn định.</p>
   <h2>Chống nhiễu</h2>
   <ul>
-    <li>Tụ 470–1000 µF ngay chân 5V của ESP32; tụ 100 nF hàn ngang hai chân mỗi động cơ.</li>
+    <li>Tụ 470–1000 µF ngay chân 5V của ESP32 và một tụ nữa ở chân + của driver; tụ 100 nF hàn ngang hai chân mỗi động cơ.</li>
     <li>Dây động cơ xoắn đôi, đi xa micro INMP441 và xa dây I2S.</li>
-    <li>Khi cắm USB để nạp, rút pin hoặc kiểm tra mạch có diode chống ngược ở 5V, tránh hai nguồn đấu vào nhau.</li>
+    <li>Khi cắm USB vào mạch ESP32 để nạp, tắt công tắc pin để tránh hai nguồn 5 V đấu vào nhau.</li>
   </ul>
-  <h2>Vật tư phụ cần mua thêm</h2>
+  <h2>Loa 8 Ω 1 W — chỉnh GAIN</h2>
+  <p>MAX98357A chạy 5 V có thể đẩy quá 1 W vào loa 8 Ω. Nối chân <b>GAIN vào Vin</b> để giảm khuếch đại xuống 6 dB (mặc định để trống là 9 dB), và giữ âm lượng trong app ≤ 80%. Loa có jack JST còn ampli dùng cầu đấu vít: cắt jack hoặc hàn thẳng dây đỏ vào +, đen vào −.</p>
+  <h2>Vật tư</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Món</th><th>Số lượng</th><th>Dùng cho</th></tr></thead><tbody>
-    <tr><td>Pin 18650 + đế pin 2S</td><td>2</td><td>Nguồn chính 7.4 V</td></tr>
-    <tr><td>Mạch BMS/sạc 2S (cổng USB-C nếu có)</td><td>1</td><td>Sạc và bảo vệ pin</td></tr>
-    <tr><td>Buck DC-DC 5 V ≥ 3 A (ví dụ loại MP1584 / LM2596 mini)</td><td>1–2</td><td>Logic + ampli; thêm 1 nếu cấp riêng cho động cơ</td></tr>
-    <tr><td>Công tắc gạt</td><td>1</td><td>Ngắt pin</td></tr>
-    <tr><td>Tụ hoá 470–1000 µF / 16 V</td><td>1–2</td><td>Chân 5V của ESP32, chân + của driver</td></tr>
-    <tr><td>Tụ gốm 100 nF</td><td>2–4</td><td>Hàn ngang chân động cơ</td></tr>
-    <tr><td>Điện trở 10 kΩ</td><td>4</td><td>Dự phòng kéo IN xuống GND nếu bánh giật lúc bật</td></tr>
-    <tr><td>Loa 4–8 Ω, 2–3 W</td><td>1</td><td>MAX98357A</td></tr>
-    <tr><td>Dây silicon 24–28 AWG nhiều màu, ống co nhiệt</td><td>—</td><td>Đi dây theo bảng màu ở tab Sơ đồ</td></tr>
+    <tr><td>ESP32-S3 N16R8 + camera OV3660</td><td>1</td><td>Bo chính ✓ đã có</td></tr>
+    <tr><td>Màn 1.54" ST7789 240×240, 8 chân</td><td>1</td><td>Mặt robot ✓ đã có</td></tr>
+    <tr><td>MAX98357A + loa 8 Ω 1 W</td><td>1 + 1</td><td>Âm thanh ✓ đã có</td></tr>
+    <tr><td>Mini L298N (MX1508) + 2 động cơ N20-1218 3–6 V</td><td>1 + 2</td><td>Di chuyển ✓ đã có</td></tr>
+    <tr><td>Pin 18650 3.7 V (ghép song song) + đế/kẹp pin</td><td>2</td><td>Nguồn ✓ đã có</td></tr>
+    <tr><td>Mạch sạc + boost PB0A 5 V 2 A (USB-C)</td><td>1</td><td>Sạc, bảo vệ pin, tăng áp 5 V ✓ đã có</td></tr>
+    <tr><td>Công tắc gạt, tụ 470–1000 µF, tụ 100 nF, trở 10 kΩ, dây, co nhiệt</td><td>—</td><td>Đồ phụ ✓ đã có</td></tr>
+    <tr><td><b>Micro INMP441</b></td><td>1</td><td><b>Chưa có</b> — thiếu thì robot không nghe được</td></tr>
   </tbody></table></div>
-  <p class="lede" style="font-size:14px">Lưu ý: mạch không còn chân trống để đo điện áp pin, nên robot không tự báo pin yếu — BMS sẽ ngắt khi pin cạn.</p>
+  <p class="lede" style="font-size:14px">Mạch không còn chân trống để đo điện áp pin, nên robot không tự báo pin yếu — PB0A sẽ ngắt khi pin cạn.</p>
   <h2>Ước lượng dòng (tham khảo)</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Khối</th><th>Dòng ước lượng</th><th>Nguồn</th></tr></thead><tbody>
     <tr><td>ESP32-S3 + Wi-Fi + camera + màn</td><td>0.3–0.5 A đỉnh</td><td>5V</td></tr>
-    <tr><td>MAX98357 + loa 3 W</td><td>đến ~0.7 A khi to</td><td>5V</td></tr>
-    <tr><td>2 động cơ giảm tốc nhỏ</td><td>0.1–0.5 A mỗi cái, kẹt có thể ~1 A</td><td>nguồn động cơ</td></tr>
+    <tr><td>MAX98357A + loa 1 W</td><td>đến ~0.3 A khi to</td><td>5V</td></tr>
+    <tr><td>2 động cơ N20</td><td>0.1–0.3 A mỗi cái, kẹt có thể ~0.6 A</td><td>5V</td></tr>
+    <tr><td><b>Tổng ở 5 V</b></td><td>thường ~0.8 A, đỉnh ~1.8 A — vừa trong 2 A của PB0A</td><td>pin cấp khoảng gấp 1.5 lần dòng này</td></tr>
   </tbody></table></div>
   <p class="lede" style="font-size:14px">Con số ước lượng chung cho linh kiện loại này; đo thực tế bằng đồng hồ khi chạy thử.</p>
 </section>
@@ -280,7 +281,7 @@ textarea{width:100%;min-height:260px;font:16px/1.5 Inter,sans-serif;padding:12px
 #define MOTOR_RIGHT_IN2  GPIO_NUM_38
 #define MOTOR_LEFT_DIR   1     // quay ngược chiều mong muốn -> đổi thành -1
 #define MOTOR_RIGHT_DIR  1
-#define MOTOR_MAX_PERCENT 100  // 70 nếu cấp VBAT 7.4V cho động cơ 6V
+#define MOTOR_MAX_PERCENT 100  // giảm nếu robot chạy quá nhanh
 #define MOTOR_PWM_FREQ_HZ 15000
 #define MOTOR_LEDC_TIMER  LEDC_TIMER_1        // TIMER_0 dành cho XCLK camera
 #define MOTOR_LEDC_FIRST_CHANNEL LEDC_CHANNEL_2 // dùng kênh 2..5
@@ -431,9 +432,9 @@ private:
 <!-- ============ CÁC BƯỚC ============ -->
 <section role="tabpanel" id="cac-buoc" class="band" hidden>
   <ol class="steps">
-    <li><b>Kiểm tra linh kiện.</b> Màn 7 hay 8 chân; động cơ loại mấy volt; mạch có khe SD không. Ghi vào tab Ghi chú.</li>
+    <li><b>Linh kiện đã xác nhận:</b> màn 8 chân ST7789, động cơ N20 3–6 V, pin 2 × 18650 song song + PB0A, loa 8 Ω 1 W. Mạch có khe SD — không cắm thẻ. Micro INMP441 đang chờ mua.</li>
     <li><b>Hàn từng khối, thử từng khối.</b> Thứ tự: nguồn → màn → loa + mic → camera → động cơ sau cùng. Dùng bảng dây ở tab Sơ đồ để tick.</li>
-    <li><b>Kiểm tra trước khi cấp điện lần đầu.</b> Đồng hồ thang thông mạch: 5V–GND, 3V3–GND, VBAT–GND không được chập. Đo đầu ra buck đúng 5.0–5.2 V <i>trước</i> khi nối vào ESP32. Cấp điện lần đầu khi chưa nối động cơ; nếu có nguồn bàn thì giới hạn dòng khoảng 1 A.</li>
+    <li><b>Kiểm tra trước khi cấp điện lần đầu.</b> Đồng hồ thang thông mạch: 5V–GND, 3V3–GND, BAT+–GND không được chập. Đo đầu ra 5V của PB0A (khoảng 5.0–5.2 V) <i>trước</i> khi nối vào ESP32. Cấp điện lần đầu khi chưa nối động cơ; nếu có nguồn bàn thì giới hạn dòng khoảng 1 A.</li>
     <li><b>Cài ESP-IDF</b> nhánh <code>release/v6.1</code> (tối thiểu v6.0.1; ESP-IDF 5.x không còn được hỗ trợ). Trên Windows dùng ESP-IDF Installer hoặc extension ESP-IDF cho VS Code.</li>
     <li><b>Lấy mã nguồn:</b> <code>git clone https://github.com/78/xiaozhi-esp32.git</code>, rồi tạo board theo tab Mã nguồn.</li>
     <li><b>Build:</b> <code>python scripts/build.py walle-s3cam --language vi-VN</code><br>hoặc thủ công: <code>idf.py set-target esp32s3</code> → <code>idf.py menuconfig</code> (Xiaozhi Assistant → Board Type → <i>Wall-E S3 CAM</i>) → <code>idf.py build</code>.</li>
@@ -453,9 +454,9 @@ Mỗi lần chỉ di chuyển ngắn (dưới 3 giây) và luôn báo cho ngư�
   <div class="scroll"><table class="stack"><thead><tr><th>Hiện tượng</th><th>Kiểm tra</th></tr></thead><tbody>
     <tr><td>Camera init failed</td><td>Chiều cáp FPC; thử <code>XCLK_FREQ_HZ</code> 10 MHz; không cắm thẻ SD</td></tr>
     <tr><td>Màn trắng / đen</td><td>Màn 7 chân → <code>_7PIN</code> + SPI mode 3, CS = NC; thử đổi <code>DISPLAY_INVERT_COLOR</code></td></tr>
-    <tr><td>Reset khi động cơ chạy</td><td>Nguồn: tách buck, thêm tụ, GND chung một điểm</td></tr>
+    <tr><td>Reset khi động cơ chạy</td><td>Nguồn: tụ lớn ở 5V của ESP32 và driver, GND chung một điểm, pin đủ sạc</td></tr>
     <tr><td>Không nghe tiếng nói</td><td>INMP441: L/R nối GND, WS/SCK/SD đúng chân, nguồn 3V3</td></tr>
-    <tr><td>Loa rè, ù</td><td>VIN 5V sạch, GND chung; giảm GAIN</td></tr>
+    <tr><td>Loa rè, ù</td><td>GAIN nối Vin (6 dB), âm lượng ≤ 80%, GND chung</td></tr>
     <tr><td>Không thấy cổng COM</td><td>Cáp có dây dữ liệu; driver CH340/CH343; giữ BOOT khi cắm</td></tr>
   </tbody></table></div>
 </section>
@@ -467,9 +468,7 @@ Mỗi lần chỉ di chuyển ngắn (dưới 3 giây) và luôn báo cho ngư�
   <p><button class="btn" id="cpNotes">Copy ghi chú</button> <span id="saved" class="lede" style="font-size:14px"></span></p>
   <h2>Câu hỏi còn mở</h2>
   <ul>
-    <li>Màn 1.54" là loại 7 chân hay 8 chân?</li>
-    <li>Động cơ giảm tốc loại nào, điện áp định mức bao nhiêu?</li>
-    <li>Dùng pin 1S hay 2S?</li>
+    <li>Đã có micro INMP441 chưa? (đang chờ mua)</li>
     <li>Có muốn thêm servo cho đầu/tay sau này không (ảnh hưởng cách chia bus I2C)?</li>
   </ul>
 </section>
@@ -501,8 +500,8 @@ const SIG=[
 const PWR=[
  ['lcd',260,130,1,'GND','GND (màn)','GND chung'],['lcd',260,160,1,'3V3','VCC (màn)','3V3 của mạch'],['lcd',260,340,1,'3V3','BLK (màn)','3V3 — đèn nền luôn sáng'],
  ['mic',260,450,1,'3V3','VDD (mic)','3V3 của mạch'],['mic',260,480,1,'GND','GND (mic)','GND chung'],['mic',260,510,1,'GND','L/R (mic)','GND — chọn kênh trái'],
- ['spk',940,130,-1,'5V','VIN (ampli)','5V từ buck'],['spk',940,160,-1,'GND','GND (ampli)','GND chung'],
- ['mot',940,580,-1,'VBAT','+ / VCC (driver)','Nguồn động cơ (xem tab Nguồn)'],['mot',940,610,-1,'GND','− / GND (driver)','GND chung — bắt buộc'],
+ ['spk',940,130,-1,'5V','VIN (ampli)','5V từ PB0A'],['spk',940,160,-1,'GND','GND (ampli)','GND chung'],
+ ['mot',940,580,-1,'5V','+ / VCC (driver)','5V từ PB0A — thêm tụ 470–1000 µF'],['spk',940,310,-1,'5V','GAIN (ampli)','Vin / 5V — giảm còn 6 dB cho loa 1 W'],['mot',940,610,-1,'GND','− / GND (driver)','GND chung — bắt buộc'],
 ];
 const s=document.getElementById('dia');let g='';
 const box=(x,y,w,h,t,sub,grp,cls='box')=>`<g data-g="${grp}"><rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text class="t" x="${x+w/2}" y="${y+24}" text-anchor="middle">${t}</text>${sub?`<text class="s" x="${x+w/2}" y="${y+42}" text-anchor="middle">${sub}</text>`:''}</g>`;
@@ -524,22 +523,22 @@ for(const w of SIG){const [grp,my,ey,side,lane,c,mp,ep]=w,col=COL[c][0];
 }
 for(const p of PWR){const [grp,x,y,dir,net,pin]=p;g+=pinL(x,y,pin.split(' (')[0],grp,dir>0?'end':'start');g+=flag(x+dir*36,y,dir,net,grp)}
 // unused pins
-g+=pinL(940,280,'SD — để trống','spk','start')+pinL(940,310,'GAIN — để trống','spk','start');
+g+=pinL(940,280,'SD — để trống','spk','start');
 // ESP power pins at bottom
 [['5V',540,'5V'],['3V3',610,'3V3'],['GND',680,'GND']].forEach(([l,x,n])=>{g+=`<g data-g="pwr"><circle class="pin" cx="${x}" cy="650" r="3.5"/><text x="${x}" y="640" text-anchor="middle">${l}</text><line x1="${x}" y1="650" x2="${x}" y2="690" stroke="${NET[n]}" stroke-width="3"/><rect x="${x-22}" y="690" width="44" height="20" rx="4" fill="${NET[n]}"/><text x="${x}" y="704" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:12px">${n}</text></g>`});
 // speaker
-g+=`<g data-g="spk"><path class="w" stroke="#e5484d" d="M1130 200H1175"/><path class="w" stroke="#6b757b" d="M1130 240H1175"/><text x="1136" y="194">+</text><text x="1136" y="234">−</text><rect class="box" x="1175" y="192" width="22" height="56"/><path class="box" d="M1197 192L1235 168V272L1197 248Z"/><text class="s" x="1205" y="292" text-anchor="middle">Loa 4–8 Ω</text></g>`;
+g+=`<g data-g="spk"><path class="w" stroke="#e5484d" d="M1130 200H1175"/><path class="w" stroke="#6b757b" d="M1130 240H1175"/><text x="1136" y="194">+</text><text x="1136" y="234">−</text><rect class="box" x="1175" y="192" width="22" height="56"/><path class="box" d="M1197 192L1235 168V272L1197 248Z"/><text class="s" x="1205" y="292" text-anchor="middle">Loa 8 Ω 1 W</text></g>`;
 // motors
 const motor=(y1,y2,cy,lab)=>`<g data-g="mot"><path class="w" stroke="#e5484d" d="M1130 ${y1}H1168V${cy-12}H1190"/><path class="w" stroke="#6b757b" d="M1130 ${y2}H1160V${cy+12}H1190"/><circle class="box" cx="1216" cy="${cy}" r="26"/><text class="t" x="1216" y="${cy+5}" text-anchor="middle">M</text><text class="s" x="1216" y="${cy+44}" text-anchor="middle">${lab}</text></g>`;
 g+=pinL(1130,470,'MOTOR-A','mot','end')+pinL(1130,500,'','mot','end')+pinL(1130,560,'MOTOR-B','mot','end')+pinL(1130,590,'','mot','end');
 g+=motor(470,500,476,'Động cơ trái')+motor(560,590,586,'Động cơ phải');
 // power section
-g+=box(80,740,230,90,'Pin 2S 7.4 V + BMS','2 × 18650','pwr');
-g+=box(400,740,230,90,'Buck 5 V ≥ 3 A','từ VBAT','pwr');
-g+=pinL(310,770,'+','pwr','end')+`<g data-g="pwr"><path class="w" stroke="${NET.VBAT}" d="M310 770H400"/><path class="w" stroke="${NET.VBAT}" d="M355 770V735"/><rect x="329" y="716" width="52" height="20" rx="4" fill="${NET.VBAT}"/><text x="355" y="730" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:12px">VBAT</text></g>`+pinL(310,805,'−','pwr','end')+flag(346,805,1,'GND','pwr');
-g+=pinL(400,770,'IN+','pwr','start');
+g+=box(80,740,230,90,'2 × 18650 song song','3.7 V · qua công tắc','pwr');
+g+=box(400,740,230,90,'PB0A sạc + boost','ra 5 V 2 A','pwr');
+g+=pinL(310,770,'+','pwr','end')+`<g data-g="pwr"><path class="w" stroke="${NET.VBAT}" d="M310 770H400"/><path class="w" stroke="${NET.VBAT}" d="M355 770V735"/><rect x="329" y="716" width="52" height="20" rx="4" fill="${NET.VBAT}"/><text x="355" y="730" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:12px">BAT+</text></g>`+pinL(310,805,'−','pwr','end')+flag(346,805,1,'GND','pwr');
+g+=pinL(400,770,'B+','pwr','start');
 g+=pinL(630,770,'OUT+','pwr','end')+flag(666,770,1,'5V','pwr')+pinL(630,805,'GND','pwr','end')+flag(666,805,1,'GND','pwr');
-g+=`<text class="s" x="760" y="776">Nhãn cùng tên = cùng một điểm nối.</text><text class="s" x="760" y="796">Động cơ 6 V: thêm buck thứ hai 5–6 V cho driver,</text><text class="s" x="760" y="814">hoặc nối VBAT và đặt MOTOR_MAX_PERCENT ≈ 70.</text>`;
+g+=`<text class="s" x="760" y="776">Nhãn cùng tên = cùng một điểm nối.</text><text class="s" x="760" y="796">Hai cell ghép SONG SONG (+ với +), không nối tiếp.</text><text class="s" x="760" y="814">5V của PB0A cấp cho ESP32, ampli và driver.</text>`;
 s.innerHTML=g;
 // chips
 const chips=document.getElementById('chips');let cur=null;
@@ -555,9 +554,9 @@ const rows=[...SIG.map(w=>({id:w[0]+w[6],m:GN[w[0]]+' · '+w[6],to:'ESP32 '+w[7]
  {id:'motA',m:'Driver · MOTOR-A',to:'Động cơ trái (2 dây)',c:['#e5484d','đỏ/đen'],n:'Hàn tụ 100 nF ngang 2 chân động cơ'},
  {id:'motB',m:'Driver · MOTOR-B',to:'Động cơ phải (2 dây)',c:['#e5484d','đỏ/đen'],n:'Hàn tụ 100 nF ngang 2 chân động cơ'},
  {id:'spkO',m:'Ampli · + / −',to:'Loa 4–8 Ω',c:['#e5484d','đỏ/đen'],n:''},
- {id:'esp5',m:'ESP32 · 5V',to:'Buck OUT+ (5V)',c:[NET['5V'],'đỏ'],n:'Tụ 470–1000 µF gần chân'},
+ {id:'esp5',m:'ESP32 · 5V',to:'PB0A 5V',c:[NET['5V'],'đỏ'],n:'Tụ 470–1000 µF gần chân'},
  {id:'espG',m:'ESP32 · GND',to:'GND chung',c:[NET.GND,'đen'],n:''},
- {id:'bat',m:'Pin · + / −',to:'Buck IN+, driver +, GND chung',c:[NET.VBAT,'đỏ/đen'],n:'Qua công tắc nguồn'}];
+ {id:'bat',m:'2 cell 18650 song song · + / −',to:'Công tắc → PB0A B+ / B−',c:[NET.VBAT,'đỏ/đen'],n:'Cân áp 2 cell trước khi ghép'}];
 let done={};try{done=JSON.parse(localStorage.getItem('walle-wires')||'{}')}catch(e){}
 const tb=document.querySelector('#wt tbody');
 const renderT=()=>{tb.innerHTML=rows.map(r=>`<tr class="${done[r.id]?'done':''}"><td><input type="checkbox" data-id="${r.id}" aria-label="Đã hàn ${r.m}" ${done[r.id]?'checked':''}></td><td class="k">${r.m}</td><td>${r.to}</td><td><span class="sw" style="background:${r.c[0]}"></span>${r.c[1]}</td><td>${r.n}</td></tr>`).join('')};
