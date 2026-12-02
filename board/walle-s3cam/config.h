@@ -70,7 +70,7 @@
 #define MOTOR_RIGHT_IN2  GPIO_NUM_38
 #define MOTOR_LEFT_DIR   1     // quay ngược chiều mong muốn -> đổi thành -1
 #define MOTOR_RIGHT_DIR  1
-#define MOTOR_MAX_PERCENT 100  // 70 nếu cấp VBAT 7.4V cho động cơ 6V
+#define MOTOR_MAX_PERCENT 80   // giới hạn dòng động cơ trên nguồn 5V chung (PB0A 2 A)
 #define MOTOR_PWM_FREQ_HZ 15000
 #define MOTOR_LEDC_TIMER  LEDC_TIMER_1        // TIMER_0 dành cho XCLK camera
 #define MOTOR_LEDC_FIRST_CHANNEL LEDC_CHANNEL_2 // dùng kênh 2..5
