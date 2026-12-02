@@ -200,9 +200,10 @@ textarea{width:100%;min-height:260px;font:16px/1.5 Inter,sans-serif;padding:12px
     <tr><td>ESP32-S3 + Wi-Fi + camera + màn</td><td>0.3–0.5 A đỉnh</td><td>5V</td></tr>
     <tr><td>MAX98357A + loa 1 W</td><td>đến ~0.3 A khi to</td><td>5V</td></tr>
     <tr><td>2 động cơ N20</td><td>0.1–0.3 A mỗi cái, kẹt có thể ~0.6 A</td><td>5V</td></tr>
-    <tr><td><b>Tổng ở 5 V</b></td><td>thường ~0.8 A, đỉnh ~1.8 A — vừa trong 2 A của PB0A</td><td>pin cấp khoảng gấp 1.5 lần dòng này</td></tr>
+    <tr><td><b>Tổng ở 5 V</b></td><td>thường ~0.8 A; xấu nhất (2 bánh kẹt + đang nói) ~2.0 A — <b>chạm giới hạn 2 A của PB0A</b></td><td>pin cấp khoảng gấp 1.5 lần dòng này</td></tr>
   </tbody></table></div>
   <p class="lede" style="font-size:14px">Con số ước lượng chung cho linh kiện loại này; đo thực tế bằng đồng hồ khi chạy thử.</p>
+  <div class="note"><b>Giảm tải cho nguồn 5 V chung:</b> firmware giới hạn động cơ ở 80% (<code>MOTOR_MAX_PERCENT 80</code>) và tự dừng sau tối đa 3 giây mỗi lệnh. Nếu robot vẫn khởi động lại khi bánh bị kẹt, tách chân + của driver sang lấy thẳng từ cụm pin (động cơ chậm hơn ~20–30%, nhưng không chiếm dòng của ESP32).</div>
 </section>
 
 <!-- ============ CODE ============ -->
@@ -281,7 +282,7 @@ textarea{width:100%;min-height:260px;font:16px/1.5 Inter,sans-serif;padding:12px
 #define MOTOR_RIGHT_IN2  GPIO_NUM_38
 #define MOTOR_LEFT_DIR   1     // quay ngược chiều mong muốn -> đổi thành -1
 #define MOTOR_RIGHT_DIR  1
-#define MOTOR_MAX_PERCENT 100  // giảm nếu robot chạy quá nhanh
+#define MOTOR_MAX_PERCENT 80   // giới hạn dòng động cơ trên nguồn 5V chung (PB0A 2 A)
 #define MOTOR_PWM_FREQ_HZ 15000
 #define MOTOR_LEDC_TIMER  LEDC_TIMER_1        // TIMER_0 dành cho XCLK camera
 #define MOTOR_LEDC_FIRST_CHANNEL LEDC_CHANNEL_2 // dùng kênh 2..5
