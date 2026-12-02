@@ -1,0 +1,58 @@
+# Tự merge PR của Dependabot khi các check bắt buộc đã xanh.
+#
+# - Chỉ chạy với PR do dependabot[bot] mở; PR của người khác không bị đụng tới.
+# - Bật "auto-merge" (kiểu squash): GitHub chỉ merge khi mọi quy tắc của nhánh
+#   (check bắt buộc, bình luận đã giải quyết...) đều đạt. Build đỏ thì không merge.
+# - Mặc định: tự merge bản vá (patch) và bản nhỏ (minor) cho mọi hệ sinh thái;
+#   bản lớn (major) chỉ tự merge với GitHub Actions. Sửa 2 biến bên dưới cho dự án khác.
+#
+# Yêu cầu một lần trong repo: Settings → General → Pull Requests → bật "Allow auto-merge".
+# Nên có quy tắc nhánh (ruleset/branch protection) bắt check build phải xanh,
+# nếu không auto-merge sẽ merge ngay mà không chờ build.
+
+name: Dependabot auto-merge
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  # Loại cập nhật được tự merge cho mọi hệ sinh thái: patch, minor, major
+  AUTOMERGE_UPDATE_TYPES: "version-update:semver-patch version-update:semver-minor"
+  # Hệ sinh thái được tự merge cả bản major (cách nhau bằng dấu cách; để trống nếu không muốn)
+  AUTOMERGE_MAJOR_ECOSYSTEMS: "github_actions"
+  # Kiểu merge: --squash, --merge hoặc --rebase (phải được repo cho phép)
+  MERGE_METHOD: "--squash"
+
+jobs:
+  automerge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository_owner == github.event.pull_request.head.repo.owner.login
+    runs-on: ubuntu-latest
+    steps:
+      - name: Đọc thông tin cập nhật của Dependabot
+        id: meta
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Bật auto-merge nếu loại cập nhật được phép
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
+          ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
+        run: |
+          allowed=false
+          for t in $AUTOMERGE_UPDATE_TYPES; do [ "$UPDATE_TYPE" = "$t" ] && allowed=true; done
+          if [ "$UPDATE_TYPE" = "version-update:semver-major" ]; then
+            for e in $AUTOMERGE_MAJOR_ECOSYSTEMS; do [ "$ECOSYSTEM" = "$e" ] && allowed=true; done
+          fi
+          echo "ecosystem=$ECOSYSTEM update=$UPDATE_TYPE allowed=$allowed"
+          if [ "$allowed" = true ]; then
+            gh pr merge --auto $MERGE_METHOD "$PR_URL"
+            gh pr comment "$PR_URL" --body "Đã bật auto-merge: PR sẽ tự merge khi các check bắt buộc xanh."
+          else
+            gh pr comment "$PR_URL" --body "Bản cập nhật \`$UPDATE_TYPE\` ($ECOSYSTEM) không nằm trong danh sách tự merge — cần chủ repo xem và merge tay."
+          fi

@@ -29,6 +29,7 @@ Phần cứng: OV3660 · màn ST7789 1.54" 240×240 · micro INMP441 · ampli MA
 | `.github/workflows/build.yml` | PR → build kiểm tra; `main` → build + đăng trang; tag `v*` → thêm GitHub Release kèm `.bin` |
 | `.github/rulesets/main-protection.json` | Quy tắc bảo vệ `main` để import vào GitHub |
 | `.github/CODEOWNERS`, mẫu PR/issue, `dependabot.yml` | Quy trình review, báo lỗi, tự cập nhật phiên bản Actions |
+| `.github/workflows/dependabot-automerge.yml` | Tự merge PR của Dependabot khi build xanh (PR code vẫn do chủ repo merge) |
 
 ## Thiết lập GitHub (một lần, làm trên giao diện web)
 
@@ -43,8 +44,9 @@ Phần cứng: OV3660 · màn ST7789 1.54" 240×240 · micro INMP441 · ampli MA
    - chỉ vai trò **Admin** (chủ repo) được merge vượt check khi cần — không ai được bỏ qua bước PR.
 4. **Cách merge:** Settings → General → Pull Requests: chỉ bật *Allow squash merging*,
    bật *Automatically delete head branches*.
-5. **Bảo mật:** Settings → Advanced Security: bật *Dependabot alerts*, *Secret scanning* và *Push protection*.
-6. **Giữ quyền merge cho riêng bạn:** không thêm ai làm collaborator có quyền Write trở lên.
+5. **Tự merge PR của Dependabot:** Settings → General → Pull Requests → bật *Allow auto-merge*.
+6. **Bảo mật:** Settings → Advanced Security: bật *Dependabot alerts*, *Secret scanning* và *Push protection*.
+7. **Giữ quyền merge cho riêng bạn:** không thêm ai làm collaborator có quyền Write trở lên.
    Người khác muốn đóng góp thì fork và mở PR; chỉ bạn merge được.
 
 Trang cài sẽ ở `https://phungthanhhai58.github.io/walle-s3cam/`.
