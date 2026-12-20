@@ -73,7 +73,7 @@ textarea{width:100%;min-height:260px;font:16px/1.5 Inter,sans-serif;padding:12px
 <body>
 <header class="band" style="padding-bottom:8px">
   <h1>Robot Wall-E AI trên ESP32-S3 N16R8 CAM</h1>
-  <p class="lede">Đi hướng 2: tự build Xiaozhi với board riêng. Sơ đồ đấu dây, bảng chân, nguồn, mã board và các bước — cập nhật 01/12/2026.</p>
+  <p class="lede">Sơ đồ chuẩn theo bản đấu nối đã thống nhất: ESP32-S3 N16R8 CAM, ST7789, INMP441, MAX98357A, MX1508 và nguồn PB0A — cập nhật 20/12/2026.</p>
 </header>
 <nav class="tabs" role="tablist" aria-label="Các phần">
   <button role="tab" data-tab="so-do">Sơ đồ đấu dây</button>
@@ -87,7 +87,7 @@ textarea{width:100%;min-height:260px;font:16px/1.5 Inter,sans-serif;padding:12px
 
 <!-- ============ SƠ ĐỒ ============ -->
 <section role="tabpanel" id="so-do" class="band">
-  <p style="margin-top:0">Mỗi sợi dây tín hiệu có một màu và ghi tên chân ở cả hai đầu. Nhãn nguồn cùng tên (<b>3V3</b>, <b>5V</b>, <b>GND</b>) là cùng một điểm nối — đi dây về chung một chỗ. Bấm một nhóm để chỉ sáng dây của nhóm đó.</p>
+  <p style="margin-top:0">Đây là sơ đồ đấu nối chuẩn được chọn. Mỗi dây tín hiệu có màu riêng và ghi chân ở cả hai đầu. Các nhãn nguồn cùng tên (<b>3V3</b>, <b>5V</b>, <b>GND</b>) phải nối chung điện tương ứng; không hiểu các nhãn này là những nguồn độc lập. Bấm một nhóm để làm nổi bật dây của nhóm đó.</p><div class="note"><b>Đối chiếu firmware:</b> các chân tín hiệu dưới đây khớp với <code>board/walle-s3cam/config.h</code>: LCD 19/20/21/47/45; INMP441 1/2/42; MAX98357A 39/40/41; MX1508 14/3/46/38. Camera OV3660 nối qua socket FPC, không đấu dây rời trên sơ đồ này.</div>
   <div class="chips" id="chips"></div>
   <div class="sheet figwrap"><svg id="dia" viewBox="0 0 1280 860" role="img" aria-label="Sơ đồ đấu dây ESP32-S3 CAM với màn hình, micro, ampli, driver động cơ và nguồn"></svg></div>
   <p class="lede" style="font-size:14px;margin-top:8px">Hình vẽ theo chức năng, không theo vị trí vật lý của header — trên mạch thật, tìm chân theo nhãn in (IO19, IO20…). Camera OV3660 cắm vào socket FPC, không cần hàn.</p>
@@ -148,13 +148,13 @@ textarea{width:100%;min-height:260px;font:16px/1.5 Inter,sans-serif;padding:12px
       <tr><td class="k">26–37</td><td>Flash + PSRAM octal — không đụng</td></tr>
       <tr><td class="k">43 / 44</td><td>UART0 — để nạp và xem log</td></tr>
       <tr><td class="k">48</td><td>LED RGB onboard</td></tr>
-      <tr><td class="k">45</td><td>LCD CS (trống nếu màn 7 chân — không nên dùng cho động cơ, là chân strapping VDD_SPI)</td></tr></tbody></table></div>
+      <tr><td class="k">45</td><td>LCD CS (chân strapping VDD_SPI; kiểm tra mức lúc reset. Màn 7 chân: đặt CS = NC)</td></tr></tbody></table></div>
   </div>
   <h3>Lưu ý chân</h3>
   <ul>
     <li><b>GPIO19/20</b> là USB D−/D+ của chip, bị màn chiếm → cổng USB native không dùng được khi firmware chạy. Nạp qua cổng <b>COM/UART</b>.</li>
     <li><b>GPIO39/40</b> trên mạch kiểu Freenove cũng nối khe thẻ SD → không cắm thẻ SD.</li>
-    <li><b>GPIO3, GPIO46</b> là chân strapping nhưng an toàn khi làm output cho driver (đầu vào driver kéo xuống). Bánh giật lúc bật nguồn → thêm trở 10 kΩ từ IN xuống GND.</li>
+    <li><b>GPIO3 và GPIO46 là chân strapping.</b> Chúng được dùng cho IN2/IN3 của MX1508; không mặc định coi là an toàn chỉ vì driver đã nối vào. Kiểm tra mức logic tại hai chân trong lúc reset/boot, bảo đảm driver không làm sai trạng thái khởi động. Nếu cần, bổ sung điện trở kéo xuống phù hợp (ví dụ 10 kΩ) sau khi kiểm tra sơ đồ module driver thực tế.</li><li><b>GPIO45 cũng là chân strapping</b> nhưng đang dùng làm CS màn hình. Kiểm tra mức tại GPIO45 khi bật nguồn; với màn 7 chân không có CS, đặt <code>DISPLAY_CS_PIN GPIO_NUM_NC</code> theo hướng dẫn bên dưới.</li>
     <li><b>GPIO38</b> lấy từ chân đèn nền: BLK của màn nối thẳng 3V3, độ sáng cố định.</li>
   </ul>
   <h3>Phương án thay thế</h3>
@@ -188,7 +188,7 @@ textarea{width:100%;min-height:260px;font:16px/1.5 Inter,sans-serif;padding:12px
     <tr><td>ESP32-S3 N16R8 + camera OV3660</td><td>1</td><td>Bo chính ✓ đã có</td></tr>
     <tr><td>Màn 1.54" ST7789 240×240, 8 chân</td><td>1</td><td>Mặt robot ✓ đã có</td></tr>
     <tr><td>MAX98357A + loa 8 Ω 1 W</td><td>1 + 1</td><td>Âm thanh ✓ đã có</td></tr>
-    <tr><td>Mini L298N (MX1508) + 2 động cơ N20-1218 3–6 V</td><td>1 + 2</td><td>Di chuyển ✓ đã có</td></tr>
+    <tr><td>Driver MX1508 + 2 động cơ N20-1218 3–6 V</td><td>1 + 2</td><td>Di chuyển ✓ đã có</td></tr>
     <tr><td>Pin 18650 3.7 V (ghép song song) + đế/kẹp pin</td><td>2</td><td>Nguồn ✓ đã có</td></tr>
     <tr><td>Mạch sạc + boost PB0A 5 V 2 A (USB-C)</td><td>1</td><td>Sạc, bảo vệ pin, tăng áp 5 V ✓ đã có</td></tr>
     <tr><td>Công tắc gạt, tụ 470–1000 µF, tụ 100 nF, trở 10 kΩ, dây, co nhiệt</td><td>—</td><td>Đồ phụ ✓ đã có</td></tr>
@@ -512,7 +512,7 @@ const pinL=(x,y,label,grp,anchor)=>`<g data-g="${grp}"><circle class="pin" cx="$
 g+=box(80,90,180,280,'Màn 1.54" ST7789','240×240, SPI','lcd');
 g+=box(80,398,180,222,'Micro INMP441','I2S vào','mic');
 g+=box(940,90,190,250,'Ampli MAX98357A','I2S ra','spk');
-g+=box(940,398,190,242,'Mini L298N','(MX1508)','mot');
+g+=box(940,398,190,242,'Driver MX1508','2 kênh · 2 động cơ DC','mot');
 g+=box(500,180,220,470,'ESP32-S3 N16R8 CAM','WROOM, 16 MB / 8 MB','all','esp');
 g+=`<g data-g="all"><rect x="566" y="560" width="88" height="56" rx="6" fill="none" stroke="#c9cfcc" stroke-dasharray="4 3"/><text class="s" x="610" y="584" text-anchor="middle">OV3660</text><text class="s" x="610" y="600" text-anchor="middle">socket FPC</text></g>`;
 // signal wires
