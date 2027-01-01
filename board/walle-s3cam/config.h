@@ -71,6 +71,10 @@
 #define MOTOR_LEFT_DIR   1     // quay ngược chiều mong muốn -> đổi thành -1
 #define MOTOR_RIGHT_DIR  1
 #define MOTOR_MAX_PERCENT 80   // giới hạn dòng động cơ trên nguồn 5V chung (PB0A 2 A)
+// Soft start, to limit the inrush current on the 5 V supply shared with the ESP32
+#define MOTOR_START_PERCENT 30  // duty applied first from standstill
+#define MOTOR_RAMP_MS       200 // time from MOTOR_START_PERCENT to MOTOR_MAX_PERCENT
+#define MOTOR_RAMP_TICK_MS  10
 #define MOTOR_PWM_FREQ_HZ 15000
 #define MOTOR_LEDC_TIMER  LEDC_TIMER_1        // TIMER_0 dành cho XCLK camera
 #define MOTOR_LEDC_FIRST_CHANNEL LEDC_CHANNEL_2 // dùng kênh 2..5

@@ -87,7 +87,7 @@ git clone https://github.com/78/xiaozhi-esp32.git xz
 git -C xz checkout $(cat XIAOZHI_REF)
 python scripts/apply_board.py xz
 cd xz
-python scripts/build.py walle-s3cam --language vi-VN
+python scripts/build.py walle-s3cam --language vi-VN --wake-word wn9_hiwalle_tts2
 idf.py -p COM5 flash monitor     # thay COM5 bằng cổng của bạn
 ```
 

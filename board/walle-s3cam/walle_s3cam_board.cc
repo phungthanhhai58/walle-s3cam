@@ -12,6 +12,7 @@
 #include "led/single_led.h"
 #include "esp32_camera.h"
 #include "motor_controller.h"
+#include "power_save_timer.h"
 
 #include <esp_log.h>
 #include <esp_lcd_panel_vendor.h>
@@ -24,9 +25,18 @@
 class WallES3CamBoard : public WifiBoard {
 private:
     Button boot_button_;
-    LcdDisplay* display_ = nullptr;
+    EyeDisplay* display_ = nullptr;
     Esp32Camera* camera_ = nullptr;
     MotorController* motors_ = nullptr;
+    PowerSaveTimer* power_save_timer_ = nullptr;
+
+    void InitializePowerSaveTimer() {
+        // cpu_max_freq -1 keeps the CPU, microphone and wake word detection running while asleep
+        power_save_timer_ = new PowerSaveTimer(-1, 300);
+        power_save_timer_->OnEnterSleepMode([this]() { display_->SetSleeping(true); });
+        power_save_timer_->OnExitSleepMode([this]() { display_->SetSleeping(false); });
+        power_save_timer_->SetEnabled(true);
+    }
 
     void InitializeSpi() {
         spi_bus_config_t buscfg = {};
@@ -103,6 +113,9 @@ private:
 
     void InitializeButtons() {
         boot_button_.OnClick([this]() {
+            if (power_save_timer_ != nullptr) {
+                power_save_timer_->WakeUp();
+            }
             auto& app = Application::GetInstance();
             if (app.GetDeviceState() == kDeviceStateStarting) {
                 EnterWifiConfigMode();
@@ -114,12 +127,22 @@ private:
 
 public:
     WallES3CamBoard() : boot_button_(BOOT_BUTTON_GPIO) {
+        MotorController::HoldPinsLow();  // first, before the slower display and camera setup
         InitializeSpi();
         InitializeLcdDisplay();
         InitializeButtons();
         InitializeCamera();
         motors_ = new MotorController();
+        InitializePowerSaveTimer();
         ESP_LOGI(TAG, "Wall-E S3 CAM board initialized");
+    }
+
+    virtual void SetPowerSaveLevel(PowerSaveLevel level) override {
+        // Anything above LOW_POWER means activity, including a detected wake word
+        if (level != PowerSaveLevel::LOW_POWER && power_save_timer_ != nullptr) {
+            power_save_timer_->WakeUp();
+        }
+        WifiBoard::SetPowerSaveLevel(level);
     }
 
     virtual Led* GetLed() override {

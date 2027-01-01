@@ -37,6 +37,24 @@ jobs:
           git -C xz checkout "$REF"
           echo "XZ_REF=$(git -C xz rev-parse --short HEAD)" >> "$GITHUB_ENV"
 
+      # The workspace has another path inside the container than in ${{ github.workspace }}
+      - name: Set up ccache
+        shell: bash
+        run: |
+          echo "IDF_CCACHE_ENABLE=1" >> "$GITHUB_ENV"
+          echo "CCACHE_DIR=$GITHUB_WORKSPACE/.ccache" >> "$GITHUB_ENV"
+          echo "CCACHE_MAXSIZE=500M" >> "$GITHUB_ENV"
+
+      # A new entry per run keeps the cache fresh; restore-keys picks the latest earlier one
+      - name: Cache ccache
+        uses: actions/cache@v6
+        with:
+          path: .ccache
+          key: ccache-idf6.1-${{ env.XZ_REF }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ccache-idf6.1-${{ env.XZ_REF }}-
+            ccache-idf6.1-
+
       - name: Add walle-s3cam board
         shell: bash
         run: python3 scripts/apply_board.py xz
@@ -45,8 +63,11 @@ jobs:
         shell: bash
         run: |
           source "$IDF_PATH/export.sh"
+          ccache -z
           cd xz
-          python scripts/build.py walle-s3cam --language "$(tr -d '[:space:]' < ../LANGUAGE)"
+          python scripts/build.py walle-s3cam --language "$(tr -d '[:space:]' < ../LANGUAGE)" \
+            --wake-word wn9_hiwalle_tts2
+          ccache -s
 
       - name: Prepare installer site
         shell: bash
