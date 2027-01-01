@@ -23,7 +23,7 @@ Phần cứng: OV3660 · màn ST7789 1.54" 240×240 · micro INMP441 · ampli MA
 | `board/walle-s3cam/` | Board Xiaozhi: `config.h` (chân GPIO), `motor_controller.h`, `walle_s3cam_board.cc`, `config.json` |
 | `scripts/apply_board.py` | Chép board vào bản xiaozhi-esp32 và đăng ký vào Kconfig/CMake |
 | `scripts/make_manifest.py` | Tạo `manifest.json` (ESP Web Tools) và `firmware/info.json` |
-| `site/` | Trang cài web + sơ đồ đấu dây |
+| `site/` | Trang cài web + sơ đồ đấu dây + bản thiết kế thân robot và dock sạc không dây (`design.html`) |
 | `XIAOZHI_REF` | Commit xiaozhi-esp32 được dùng để build (cố định để build ổn định) |
 | `LANGUAGE` | Ngôn ngữ firmware (`vi-VN`) |
 | `.github/workflows/build.yml` | PR → build kiểm tra; `main` → build + đăng trang; tag `v*` → thêm GitHub Release kèm `.bin` |

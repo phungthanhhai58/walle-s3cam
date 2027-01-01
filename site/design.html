@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wall-E S3 CAM — bản thiết kế thân & dock sạc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111416;--ink:#eef2f0;--mut:#9aa6a1;--paper:#1b2024;--line:#2a3136;--teal:#3ccf8e;--claret:#d4935a;--blue:#4ab3ff;--red:#ff6b5e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1{font:700 clamp(30px,4.4vw,48px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.4px;margin:0 0 8px;text-wrap:balance}
+h2{font:700 26px/1.15 "Space Grotesk",sans-serif;margin:0 0 10px}
+h3{font-size:17px;margin:24px 0 6px}
+p,li{max-width:72ch}
+a{color:var(--teal)}
+.lede{color:var(--mut);margin:0}
+nav{position:sticky;top:0;z-index:5;background:rgba(17,20,22,.94);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px max(4vw,16px)}
+nav a{flex:none;font-weight:600;font-size:15px;color:var(--mut);text-decoration:none;padding:10px 12px;min-height:44px}
+nav a:hover{color:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px}
+.fig{overflow-x:auto}
+.fig svg{display:block;width:100%;min-width:640px;height:auto}
+.cap{color:var(--mut);font-size:14px;margin:8px 0 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:18px 0 0}
+.facts b{display:block;font:700 24px/1.15 "Space Grotesk",sans-serif;color:var(--teal)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--paper)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;font-size:14px}
+.note{border-left:4px solid var(--claret);background:#20160f;padding:10px 14px;margin:14px 0;max-width:80ch}
+.ok{border-left-color:var(--teal);background:#10201a}
+.btn{font:600 14px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#06130c;cursor:pointer}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em}
+ol>li{margin-bottom:10px}
+.chk{list-style:none;padding:0}.chk label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+input[type=checkbox]{flex:none;width:22px;height:22px;accent-color:var(--teal);margin:1px 0 0}
+svg text{fill:var(--ink);font-family:Inter,sans-serif}
+svg .m{fill:var(--mut)}
+#tpl{background:#fff;border-radius:12px;padding:10mm;overflow-x:auto}
+#tpl svg text{fill:#000}
+@media print{
+ @page{size:A4 landscape;margin:8mm}
+ body{background:#fff}
+ header,nav,main>section:not(#khung),#khung>:not(#tpl){display:none!important}
+ #khung,#tpl{padding:0;margin:0;max-width:none;border-radius:0}
+}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:14px">
+  <h1>Bản thiết kế thân robot và dock sạc không dây</h1>
+  <p class="lede">Dựa trên cách dựng trong video <a href="https://www.youtube.com/watch?v=xxMw9LDTcng">DIY Tiny WALL-E</a> của HVT Lab, chia lại kích thước cho ESP32-S3 CAM, hai pin 18650 và sạc không dây. Bản nháp 1, 01/01/2027, chưa dựng thử.</p>
+  <div class="facts">
+    <div class="sheet"><b>98 × 80 × 89 mm</b>Dài × rộng × cao của robot</div>
+    <div class="sheet"><b>1,46 lần</b>So với khung trong video</div>
+    <div class="sheet"><b>5 V, 0,8 A</b>Sạc không dây, khoảng 7–8 giờ cho 5200 mAh</div>
+    <div class="sheet"><b>4 mm</b>Khoảng cách hai cuộn dây khi đậu</div>
+  </div>
+</header>
+<nav aria-label="Các phần">
+  <a href="#phan-tich">Phân tích video</a><a href="#than">Thân robot</a><a href="#khung">Khung & mẫu in</a><a href="#sac">Điện sạc</a><a href="#dock">Dock</a><a href="#mua">Cần mua</a><a href="#lap">Thứ tự lắp</a><a href="#thu">Kiểm tra</a><a href="wiring.html">Sơ đồ đấu dây</a>
+</nav>
+
+<main>
+<section class="band" id="phan-tich">
+  <h2>Video làm gì, và vì sao phải đổi</h2>
+  <p>Khung trong video là ống đồng 1,5 mm hàn theo bản vẽ giấy: dài 6,3 cm, mặt màn 3,5 cm, nóc 2,1 cm, lưng 2,3 cm, tám thanh ngang 3,2 cm. Khung đó vừa khít mạch XIAO và pin nhỏ. Linh kiện của bạn lớn hơn nên không dùng nguyên kích thước được.</p>
+  <div class="scroll"><table><thead><tr><th>Phần</th><th>Trong video</th><th>Robot của bạn</th><th>Thay đổi</th></tr></thead><tbody>
+    <tr><td>Mạch chính</td><td>XIAO ESP32-S3 Sense, có sẵn micro và camera</td><td>ESP32-S3 N16R8 CAM, khoảng 67 × 28 mm</td><td>Nằm dọc giữa thân; micro INMP441 gắn riêng</td></tr>
+    <tr><td>Khung</td><td>6,3 × 3,2 cm</td><td>9,2 × 4,6 cm</td><td>Giữ dáng, phóng 1,46 lần</td></tr>
+    <tr><td>Pin</td><td>Hai viên nhỏ, nằm ngang sau lưng</td><td>Hai pin 18650 song song, dài 65 mm</td><td>Vẫn nằm ngang sau lưng, nhô trên hai dải xích</td></tr>
+    <tr><td>Động cơ</td><td>Hai động cơ N20 bánh vít</td><td>N20-1218, 3–6 V</td><td>Nằm dọc ở đáy phía trước, trục quay sang hai bên</td></tr>
+    <tr><td>Xích</td><td>Xích đồ chơi kim loại</td><td>Chưa có</td><td>Cần dải dài khoảng 99 mm, rộng tối đa 14 mm</td></tr>
+    <tr><td>Đáy</td><td>Khung đồng khép kín</td><td>Khay nhựa in 3D</td><td>Bắt buộc, vì đồng khép kín quanh cuộn sạc sẽ nóng</td></tr>
+    <tr><td>Ăng-ten Wi-Fi</td><td>Tác giả lưu ý: để sau màn làm yếu sóng</td><td>Ăng-ten in trên mạch</td><td>Đầu ăng-ten không chạm đồng, cách kim loại từ 10 mm</td></tr>
+    <tr><td>Sạc</td><td>Cắm USB-C</td><td>USB-C và không dây</td><td>Thêm cuộn nhận ở đáy và dock</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="band" id="than">
+  <h2>Bố trí thân robot</h2>
+  <p>Hai hình cùng tỉ lệ, đơn vị mm. Robot nhìn sang trái; lưng quay về phía dock.</p>
+  <div class="sheet fig"><svg id="side" role="img" aria-label="Mặt cắt bên: màn nghiêng phía trước, mạch ESP32 ở giữa, pin sau lưng, động cơ đáy trước, cuộn sạc đáy sau"></svg></div>
+  <p class="cap">Mặt cắt bên. Nét đứt là dải xích bên hông.</p>
+  <div class="sheet fig" style="margin-top:16px"><svg id="front" role="img" aria-label="Nhìn từ trước: thân rộng 46, hai dải xích, tổng rộng 80 milimét"></svg></div>
+  <p class="cap">Nhìn từ trước, đang đậu trên bệ sạc.</p>
+  <div class="note"><b>Đo trước khi cắt.</b> Kích thước mạch ESP32 lấy từ tài liệu một người bán; động cơ N20 lấy từ một mẫu tương tự; màn, PB0A và xích là ước lượng. Hãy đo món thật theo danh sách ở phần <a href="#thu">Kiểm tra</a>.</div>
+</section>
+
+<section class="band" id="khung">
+  <h2>Khung đồng: bảng cắt và mẫu in 1:1</h2>
+  <div class="two">
+    <div class="scroll"><table id="cut"><thead><tr><th>Đoạn</th><th>Dài</th><th>Số lượng</th></tr></thead><tbody></tbody></table></div>
+    <div>
+      <h3 style="margin-top:0">Lưu ý khi hàn</h3>
+      <ul>
+        <li>Dùng ống đồng ngoài 1,5 mm như video. Uốn hai mặt bên giống hệt nhau trước, rồi mới hàn thanh ngang.</li>
+        <li><b>Cắt hở khung đáy:</b> ở cạnh đáy sau (thanh F), chừa khe 2 mm và nối lại bằng ống co nhiệt cùng keo epoxy. Khung đáy không được thành một vòng kín quanh cuộn sạc.</li>
+        <li>Không dùng khung đồng làm dây GND. Bọc cách điện mọi chỗ mạch chạm khung.</li>
+        <li>Hàn khung xong rồi mới gắn pin. Không hàn trực tiếp lên pin 18650, hãy dùng đế pin.</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:18px"><button class="btn" id="print" type="button">In mẫu 1:1 trên giấy A4</button></p>
+  <p class="cap">Khi in chọn tỉ lệ 100%, tắt “vừa trang”. Đo lại thước 50 mm trên giấy trước khi uốn.</p>
+  <div id="tpl"><svg id="template" role="img" aria-label="Mẫu uốn khung mặt bên tỉ lệ một một kèm thước 50 milimét"></svg></div>
+</section>
+
+<section class="band" id="sac">
+  <h2>Điện cho sạc không dây</h2>
+  <div class="sheet fig"><svg id="power" role="img" aria-label="Sơ đồ khối: adapter, mạch phát, cuộn phát, khe hở, cuộn nhận, TP4056, pin, công tắc, PB0A, ESP32"></svg></div>
+  <h3>Vì sao thêm TP4056 mà không nối vào PB0A</h3>
+  <ul>
+    <li><b>Quá tải bộ nhận.</b> PB0A mặc định sạc tới 2,1 A, còn bộ nhận Qi phổ biến chỉ cấp 5 V 1 A. Chỉ đổi được mức này qua I2C, phải cài lại mỗi lần bật, và bản PB0A mới có thể không hỗ trợ.</li>
+    <li><b>ESP32 có thể khởi động lại.</b> PB0A đổi giữa nguồn pin và nguồn sạc mỗi khi cắm hoặc rút, gây hụt điện trong chốc lát. Sạc thẳng vào pin thì ngõ ra 5 V không đổi khi robot vào hay rời dock.</li>
+    <li><b>Tắt máy vẫn sạc được.</b> TP4056 nối trước công tắc, nên gạt tắt robot vẫn sạc trên dock.</li>
+  </ul>
+  <h3>Dây thêm vào sơ đồ hiện tại</h3>
+  <div class="scroll"><table><thead><tr><th>Từ</th><th>Tới</th><th>Ghi chú</th></tr></thead><tbody>
+    <tr><td>Bộ nhận Qi 5V / GND</td><td>TP4056 IN+ / IN−</td><td>Dây ngắn, xoắn đôi</td></tr>
+    <tr><td>TP4056 B+ / B−</td><td>Cụm pin, phía trước công tắc</td><td>Dùng chân B, không dùng chân OUT</td></tr>
+    <tr><td>Cực + cụm pin</td><td>Cầu chì tự phục hồi 4 A, rồi chia tới TP4056 và công tắc</td><td>Đặt sát pin</td></tr>
+    <tr><td>Điện trở Rprog của TP4056</td><td>Thay 1,2 kΩ bằng <b>1,5 kΩ</b></td><td>Dòng sạc = 1200 ÷ 1500 = 0,8 A</td></tr>
+  </tbody></table></div>
+  <div class="note"><b>An toàn pin.</b> Chỉ sạc bằng một đường mỗi lần: dock hoặc USB-C. Không cắm cổng USB trên TP4056 khi robot ở dock. Lần đầu phải ngồi trông, và dừng nếu pin hoặc cuộn dây nóng quá 45 °C.</div>
+  <div class="note"><b>Phải gạt tắt robot khi sạc trên dock.</b> TP4056 chỉ tự ngắt khi dòng sạc xuống dưới khoảng 80 mA. Robot đang bật luôn kéo dòng từ pin, nên mạch có thể không bao giờ ngắt và pin bị giữ ở mức đầy mãi. Muốn vừa bật vừa sạc thì phải thay TP4056 bằng mạch sạc có chia nguồn (power path).</div>
+</section>
+
+<section class="band" id="dock">
+  <h2>Dock sạc</h2>
+  <p>Robot <b>lùi vào</b> nên mặt luôn quay ra ngoài. Hai gờ dẫn hướng giữ lệch ngang tối đa 2 mm. Hai dải xích chạm cữ sau thì cuộn nhận nằm đúng trên cuộn phát.</p>
+  <div class="sheet fig"><svg id="dockTop" role="img" aria-label="Dock nhìn từ trên: dài 151, rộng 92, cuộn phát cách cữ sau 35,5 milimét"></svg></div>
+  <p class="cap">Nhìn từ trên.</p>
+  <div class="sheet fig" style="margin-top:16px"><svg id="dockSide" role="img" aria-label="Dock cắt dọc với robot đang đậu, khe hở hai cuộn 4 milimét"></svg></div>
+  <p class="cap">Cắt dọc, robot đang đậu.</p>
+  <div class="two">
+    <div><h3>In 3D</h3><ul>
+      <li>Nhựa PETG, vách 3 lớp, lớp in 0,2 mm. Tránh PLA vì mềm khi ấm.</li>
+      <li>Nắp trên cuộn phát và đáy khay robot dày đúng <b>1,0 mm</b>, không dùng vít hay đinh kim loại gần đó.</li>
+      <li>Hộp sau cao 45 mm, thấp hơn mép dưới của pin (54 mm), chứa mạch phát và cổng USB-C. Chừa khe thoát nhiệt.</li>
+      <li>Dán cao su 1 mm dưới đáy để dock không trượt khi robot lùi vào.</li>
+    </ul></div>
+    <div><h3>Cuộn dây</h3><ul>
+      <li>Cuộn phát tròn khoảng 43 mm, cuộn nhận khoảng 41 × 29 mm. Mua đúng cặp, cùng chuẩn Qi.</li>
+      <li>Ferrite nằm <b>phía trên</b> cuộn nhận và <b>phía dưới</b> cuộn phát, mặt còn lại hướng vào nhau.</li>
+      <li>Chọn mạch phát Qi có phát hiện vật kim loại (FOD). Không để chìa khóa hay đồng xu trên dock.</li>
+      <li>Khoảng 2–8 mm là tầm thường gặp của loại 5 W; thiết kế đặt 4 mm.</li>
+    </ul></div>
+  </div>
+  <div class="note ok"><b>Bản này chưa tự tìm dock.</b> Bạn đặt tay vào, hoặc bảo robot lùi khi đã thẳng hàng. Tự về dock cần thêm cảm biến phía sau, nên để giai đoạn sau. Robot phải tắt khi sạc nên mắt chưa báo “đang sạc” được; hãy nhìn đèn trên TP4056.</div>
+</section>
+
+<section class="band" id="mua">
+  <h2>Cần mua thêm</h2>
+  <div class="scroll"><table><thead><tr><th>Món</th><th>Số lượng</th><th>Yêu cầu</th></tr></thead><tbody>
+    <tr><td>Bộ nhận Qi</td><td>1</td><td>Ra 5 V 1 A, cuộn không quá 41 × 30 mm, có ferrite</td></tr>
+    <tr><td>Mạch phát Qi</td><td>1</td><td>5–10 W, vào 5 V 2 A, cuộn khoảng 43 mm, có FOD</td></tr>
+    <tr><td>TP4056 và điện trở 1,5 kΩ</td><td>1 + 1</td><td>Loại có chân B+ / B−</td></tr>
+    <tr><td>Cầu chì tự phục hồi</td><td>1</td><td>Dòng giữ 4 A, từ 6 V trở lên</td></tr>
+    <tr><td>Ống đồng ngoài 1,5 mm</td><td>4 thanh × 300 mm</td><td>Cần khoảng 0,9 m, phần dư để uốn hỏng</td></tr>
+    <tr><td>Dải xích và bánh răng</td><td>1 bộ hai bên</td><td>Dài khoảng 99 mm, cao 35 mm, rộng tối đa 14 mm</td></tr>
+    <tr><td>Camera OV3660 cáp dài, hoặc cáp nối FPC 24 chân</td><td>1</td><td>Từ 50 mm; cáp sẵn thường không tới nóc</td></tr>
+    <tr><td>Nhựa PETG</td><td>khoảng 120 g</td><td>Khay đáy và dock</td></tr>
+    <tr><td>Adapter USB-C và cáp</td><td>1</td><td>5 V 2 A</td></tr>
+    <tr><td>Micro INMP441</td><td>1</td><td>Vẫn còn thiếu trong danh sách cũ</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="band" id="lap">
+  <h2>Thứ tự lắp</h2>
+  <ol>
+    <li><b>Chạy thử mọi thứ trên bàn</b> theo <a href="wiring.html">sơ đồ đấu dây</a>, trước khi có khung.</li>
+    <li><b>Thử sạc rời:</b> đặt hai cuộn cách nhau 4 mm bằng bìa cứng, chưa nối pin, đo 5 V ở ngõ ra. Sau đó mới nối TP4056 và pin.</li>
+    <li><b>In khay đáy và một bệ thử</b>, kiểm tra cuộn dây vừa khít.</li>
+    <li><b>Uốn hai mặt bên</b> theo mẫu in, hàn thanh ngang, chừa khe hở ở thanh F.</li>
+    <li><b>Gắn động cơ và xích.</b> Hai bên phải đối xứng, và xích phải quay trơn bằng tay trước khi nối với động cơ.</li>
+    <li><b>Gắn khay đáy, cuộn nhận, TP4056.</b> Thử sạc lại với khung đồng đã ở đúng chỗ.</li>
+    <li><b>Gắn mạch ESP32, màn, ampli, driver, PB0A.</b> Hàn dây trước khi đặt vào khung; tác giả video cũng tiếc vì đã làm ngược lại.</li>
+    <li><b>Gắn đế pin sau lưng</b>, cuối cùng mới lắp pin.</li>
+    <li><b>In dock</b> sau khi đo lại bề rộng xích và độ cao gầm thật.</li>
+  </ol>
+</section>
+
+<section class="band" id="thu">
+  <h2>Kiểm tra</h2>
+  <div class="two">
+    <div><h3 style="margin-top:0">Đo trước khi cắt khung</h3><ul class="chk" data-k="do"></ul></div>
+    <div><h3 style="margin-top:0">Đạt mới làm bước tiếp</h3><ul class="chk" data-k="dat"></ul></div>
+  </div>
+  <h3>Nguồn tham khảo</h3>
+  <ul>
+    <li><a href="https://www.huyvector.org/robots-kinetic/wall-e-ai">Trang hướng dẫn Wall-E AI của Huy Vector</a>: bản vẽ khung gốc và danh sách linh kiện</li>
+    <li><a href="https://done.land/components/power/powersupplies/battery/chargers/charge-discharge/ip5306/pb0a/">done.land, PB0A</a>: dòng sạc 2,1 A, hụt điện khi rút sạc, I2C</li>
+    <li><a href="https://ineedmicromotors.com/n20-micro-worm-gear-motor/">Động cơ N20 bánh vít tương tự</a>: thân 12 × 15 mm, hộp số 18 mm</li>
+    <li><a href="https://manuals.plus/asin/B0GDFCCP2G">Một mạch ESP32-S3-CAM N16R8</a>: khoảng 67 × 28 × 12 mm</li>
+    <li><a href="https://wiki.dfrobot.com/DFR0362">DFRobot, cặp sạc không dây 5 V 1 A</a>: cuộn 43 mm, khoảng cách 2–10 mm</li>
+    <li><a href="https://www.adafruit.com/products/1901">Adafruit, bộ nhận Qi</a>: cuộn 41 × 29 mm</li>
+  </ul>
+</section>
+</main>
+
+<script>
+/* All dimensions in mm. x: from the front of the body; z: up from the body base line. */
+const P={A:[0,0],B:[13.5,50],C:[21.5,58.5],D:[52,58.5],E:[92,34],F:[92,0]};
+const W=46, GROUND=-17.5, BELLY=-7.5, TR=17.5, TX0=14, TX1=78, COIL=60, STOP=TX1+TR;
+const C={brass:'#d4935a',pcb:'#1f6b47',blue:'#4ab3ff',red:'#ff6b5e',mut:'#9aa6a1',steel:'#7d8790',dark:'#0c0f11',pl:'#3a444b'};
+const $=id=>document.getElementById(id);
+const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const f1=n=>n.toFixed(1).replace('.',',').replace(',0','');
+function Fig(id,x0,y0,w,h,fy){ // fy: flip y so that z points up
+  const s=$(id);s.setAttribute('viewBox',`0 0 ${w} ${h}`);let o='';
+  const X=x=>x-x0,Y=y=>fy?h-(y-y0):y-y0;
+  const at=a=>Object.entries(a||{}).map(([k,v])=>`${k}="${v}"`).join(' ');
+  const g={
+    X,Y,
+    rect(x,y,ww,hh,a){o+=`<rect x="${X(x)}" y="${fy?Y(y+hh):Y(y)}" width="${ww}" height="${hh}" ${at(a)}/>`},
+    line(p,q,a){o+=`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" ${at(a)}/>`},
+    poly(ps,a){o+=`<polygon points="${ps.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" ${at(a)}/>`},
+    circ(x,y,r,a){o+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" ${at(a)}/>`},
+    text(x,y,t,a){o+=`<text x="${X(x)}" y="${Y(y)}" font-size="3.4" ${at(a)}>${t}</text>`},
+    call(x,y,tx,ty,t,end){ // leader line with label
+      g.line([x,y],[tx,ty],{stroke:C.mut,'stroke-width':.3});g.circ(x,y,.8,{fill:'#eef2f0'});
+      g.text(tx+(end?-1:1),ty+(fy?-1.2:1.2),t,{'text-anchor':end?'end':'start'})},
+    dim(a,b,t,off=0,v=false){
+      const st={stroke:C.blue,'stroke-width':.3};
+      const p=v?[off,a]:[a,off],q=v?[off,b]:[b,off];g.line(p,q,st);
+      for(const r of[p,q])g.line(v?[r[0]-1.2,r[1]]:[r[0],r[1]-1.2],v?[r[0]+1.2,r[1]]:[r[0],r[1]+1.2],st);
+      if(v){const cx=X(off)-1.4,cy=(Y(a)+Y(b))/2;o+=`<text x="${cx}" y="${cy}" font-size="3.4" text-anchor="middle" transform="rotate(-90 ${cx} ${cy})" style="fill:${C.blue}">${t}</text>`}
+      else g.text((a+b)/2,off+(fy?1.2:-1.2),t,{'text-anchor':'middle',style:'fill:'+C.blue})},
+    done(){s.innerHTML=o}};
+  return g}
+const pack=()=>{const[D,E]=[P.D,P.E],L=len(D,E),u=[(E[0]-D[0])/L,(E[1]-D[1])/L],n=[-u[1],u[0]];
+  return[14.5,33].map(s=>[D[0]+u[0]*s+n[0]*10,D[1]+u[1]*s+n[1]*10])};
+function track(g){
+  const a={fill:'none',stroke:C.steel,'stroke-width':.8,'stroke-dasharray':'2.4 1.6'};
+  g.rect(TX0-TR,GROUND,TX1-TX0+2*TR,2*TR,{...a,rx:TR});
+  for(const x of[TX0,TX1])g.circ(x,0,11,a)}
+function robotSide(g,lab){
+  track(g);
+  g.poly([[8.7,BELLY],[83.3,BELLY],[92,0],[0,0]],{fill:C.pl,stroke:C.mut,'stroke-width':.4});
+  g.rect(COIL-20.5,BELLY+1,41,1.6,{fill:C.red});
+  g.rect(COIL-21.5,BELLY+2.6,43,.9,{fill:'#55606a'});
+  g.rect(5,-5,33,12,{rx:1.5,fill:'#b58b3a'});
+  g.rect(14,14,67,1.6,{fill:C.pcb});g.rect(62,15.6,18,3.2,{fill:C.steel});g.rect(24,15.6,10,4,{fill:C.dark,stroke:C.mut,'stroke-width':.3});
+  g.rect(42,1.5,22,4,{fill:C.pcb});
+  g.rect(24,34,25,5,{fill:'#8c2f28'});g.rect(24,45,19,4,{fill:'#5a3f86'});g.rect(50,28,26,5,{fill:'#26323a',stroke:C.mut,'stroke-width':.3});
+  const u=[13.5/51.8,50/51.8],n=[u[1],-u[0]],s=(t,d)=>[u[0]*t+n[0]*d,u[1]*t+n[1]*d];
+  g.poly([s(4,1),s(48,1),s(48,4.5),s(4,4.5)],{fill:'#1d5fa8'});
+  for(const c of pack())g.circ(...c,9.25,{fill:'#2b6f8f',stroke:'#9fd4ea','stroke-width':.5});
+  g.rect(28,60,9,8,{rx:1,fill:C.dark,stroke:C.mut,'stroke-width':.4});g.circ(28,64,2.4,{fill:C.blue});
+  g.poly(Object.values(P),{fill:'none',stroke:C.brass,'stroke-width':1.5,'stroke-linejoin':'round'})}
+
+{ // side view
+  const g=Fig('side',-62,-37,226,122,true);
+  g.line([-20,GROUND],[116,GROUND],{stroke:C.mut,'stroke-width':.5});
+  robotSide(g);
+  g.call(10,30,-14,40,'Màn 1,54 inch',true);g.call(28,64,-14,70,'Camera OV3660',true);g.call(20,1,-14,-6,'Động cơ N20 × 2',true);g.call(3,10,-14,14,'Khung đồng 1,5 mm',true);
+  const c=pack();g.call(...c[0],112,76,'Pin 18650 × 2, nằm ngang');
+  g.call(72,30.5,112,45,'PB0A');g.call(46,36.5,112,56,'Driver MX1508');g.call(40,47,112,67,'Ampli MAX98357A');
+  g.call(71,17.2,112,32,'ESP32-S3 CAM');g.call(60,3.5,112,20,'TP4056 + bộ nhận Qi');g.call(78,BELLY+1.8,112,8,'Cuộn nhận + ferrite');g.call(82,-7,112,-5,'Khay nhựa, đáy 1 mm');
+  g.dim(COIL,STOP,'35,5',-23.5);g.dim(0,92,'92',-29);g.dim(TX0-TR,STOP,'xích 99',-34.5);g.dim(GROUND,BELLY,'10',-9,true);g.text(-15,-13.5,'gầm',{'text-anchor':'end',style:'fill:'+C.blue});g.done()}
+
+{ // front view, docked
+  const g=Fig('front',-113,-33,226,114,true),h=1;
+  g.rect(-46,GROUND-3,92,3,{fill:C.pl});for(const s of[-1,1])g.rect(s>0?42:-46,GROUND,4,12,{fill:C.pl});
+  g.rect(-23,GROUND,46,8,{fill:'#4a555d'});g.rect(-21.5,GROUND+4.5,43,2.3,{fill:C.red});
+  for(const s of[-1,1])g.rect(s>0?26:-40,GROUND,14,35,{rx:3,fill:'#2b3238',stroke:C.steel,'stroke-width':.8});
+  g.rect(-22,BELLY,44,7.5,{fill:C.pl,stroke:C.mut,'stroke-width':.4});g.rect(-14.5,BELLY+1,29,1.6,{fill:C.red});
+  for(const y of[62])g.rect(-32.5,y-9.5,65,18.5,{rx:2,fill:'#2b6f8f',stroke:'#9fd4ea','stroke-width':.5});
+  g.rect(-23,0,46,58.5,{fill:'#14181b',stroke:C.brass,'stroke-width':1.5});
+  g.rect(-16,5,32,42,{rx:1,fill:'#1d5fa8'});g.rect(-14,14,28,28,{fill:'#000'});
+  for(const s of[-1,1]){g.rect(s*6.5-4.3,23,8.6,10.5,{rx:3.6,fill:C.blue});g.circ(s*6.5,28,2.3,{fill:'#0b2c66'})}
+  g.rect(-4.5,60,9,8,{rx:1,fill:C.dark,stroke:C.mut,'stroke-width':.4});g.circ(0,64,2.6,{fill:C.blue});
+  g.call(30,66,54,72,'Pin dài 65 mm');g.call(16,40,54,48,'Mặt màn, rộng 32');g.call(36,5,54,22,'Xích rộng 14');g.call(44,-9,54,2,'Gờ dẫn, hở 2 mm');g.call(18,-11,54,-12,'Bệ rộng 46, cao 8');
+  g.call(-12,BELLY+1.8,-54,8,'Cuộn nhận',true);g.call(-18,GROUND+5.6,-54,-6,'Cuộn phát',true);
+  g.dim(-23,23,'46',74);g.dim(-40,40,'80',-25.5);g.dim(-46,46,'dock 92',-31);g.done()}
+
+{ // 1:1 template
+  const g=Fig('template',-22,-22,230,96,true),s=$('template');s.style.cssText='width:230mm;height:96mm;min-width:0;max-width:none';
+  const k={stroke:'#000','stroke-width':.35},names=Object.keys(P),v=Object.values(P);
+  const t=(x,y,m,a)=>g.text(x,y,m,{'font-size':3.4,...a});
+  g.poly(v,{fill:'none',...k});
+  v.forEach((p,i)=>{g.circ(...p,.7,{fill:'#000'});const o={A:[-5,-5],B:[-6,1],C:[-3,3],D:[1,3],E:[3,1],F:[3,-5]}[names[i]];t(p[0]+o[0],p[1]+o[1],names[i],{'font-weight':700})});
+  const pos=[[10,22],[20.5,50],[36.5,53.5],[66,40],[82,15],[46,2]];
+  v.forEach((p,i)=>t(...pos[i],f1(len(p,v[(i+1)%6])),{'text-anchor':i===0?'start':'middle'}));
+  t(30,28,'Mặt bên, uốn 2 cái đối xứng');
+  for(const x of[84,90]){}
+  g.line([120,50],[120+W,50],k);for(const x of[120,120+W])g.line([x,48],[x,52],k);t(120,54,'Thanh ngang 46 mm × 8');
+  g.line([120,20],[170,20],k);for(let i=0;i<=50;i+=10)g.line([120+i,18],[120+i,22],k);t(120,24,'Thước kiểm tra: đúng 50 mm');
+  t(120,10,'Hai thanh ngang dư đỡ đế pin trên cạnh DE');t(120,4,'Chừa khe cách điện 2 mm ở thanh F');g.done()}
+
+{ // cut list
+  const v=Object.values(P),n=['AB, mặt màn','BC, vát trước','CD, nóc','DE, lưng nghiêng đỡ pin','EF, lưng đứng','FA, đáy'];let sum=0;
+  const rows=v.map((p,i)=>{const l=len(p,v[(i+1)%6]);sum+=2*l;return[n[i],f1(l)+' mm',2]});rows.push(['Thanh ngang A–F và hai thanh đỡ pin',W+' mm',8]);sum+=8*W;
+  rows.push(['<b>Tổng</b>','<b>'+Math.round(sum)+' mm</b>','']);
+  $('cut').tBodies[0].innerHTML=rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')}
+
+{ // power diagram
+  const g=Fig('power',0,0,226,84,false);
+  const box=(x,y,w,t,s,c)=>{g.rect(x,y,w,15,{rx:2,fill:'#14181b',stroke:c||C.mut,'stroke-width':.5});g.text(x+w/2,y+6.4,t,{'text-anchor':'middle','font-weight':600});g.text(x+w/2,y+11.6,s,{'text-anchor':'middle',class:'m','font-size':3})};
+  const ar=(p,q,c)=>{g.line(p,q,{stroke:c||C.red,'stroke-width':.8});const a=Math.atan2(q[1]-p[1],q[0]-p[0]),r=d=>[q[0]-2.6*Math.cos(a+d),q[1]-2.6*Math.sin(a+d)];g.poly([q,r(.45),r(-.45)],{fill:c||C.red})};
+  g.rect(2,2,76,33,{rx:3,fill:'none',stroke:C.blue,'stroke-width':.4,'stroke-dasharray':'2 1.5'});g.text(5,8,'Dock',{style:'fill:'+C.blue});
+  g.rect(88,2,136,80,{rx:3,fill:'none',stroke:C.brass,'stroke-width':.4,'stroke-dasharray':'2 1.5'});g.text(91,8,'Robot',{style:'fill:'+C.brass});
+  box(6,14,30,'Adapter','USB-C 5 V 2 A');box(44,14,30,'Mạch phát Qi','có FOD');ar([36,21.5],[44,21.5]);
+  for(const i of[0,1,2])g.line([78.5+i*3,17],[78.5+i*3,26],{stroke:C.red,'stroke-width':.8});
+  g.text(83,32.5,'4 mm',{'text-anchor':'middle',style:'fill:'+C.red});
+  box(92,14,34,'Bộ nhận Qi','5 V 1 A');box(136,14,34,'TP4056','0,8 A, Rprog 1,5 kΩ',C.red);ar([126,21.5],[136,21.5]);
+  box(182,14,38,'Pin 18650 × 2','kèm cầu chì 4 A',C.brass);ar([170,21.5],[182,21.5]);
+  box(182,38,38,'Công tắc','tắt máy vẫn sạc');ar([201,29],[201,38]);
+  box(136,38,34,'PB0A','tăng áp 5 V 2 A');ar([182,45.5],[170,45.5]);
+  box(92,38,34,'Ngõ 5 V chung','tụ 470–1000 µF');ar([136,45.5],[126,45.5]);
+  box(92,62,34,'ESP32 + màn','micro, camera');box(136,62,34,'Ampli','MAX98357A');box(182,62,38,'Driver MX1508','2 động cơ');
+  ar([109,53],[109,62]);g.line([109,57.5],[201,57.5],{stroke:C.red,'stroke-width':.8});ar([153,57.5],[153,62]);ar([201,57.5],[201,62]);
+  g.rect(6,50,62,15,{rx:2,fill:'none',stroke:C.mut,'stroke-width':.5});g.text(37,56.4,'Sạc dự phòng: USB-C vào PB0A',{'text-anchor':'middle'});g.text(37,61.6,'bật công tắc, robot không ở dock',{'text-anchor':'middle',class:'m','font-size':3});
+  g.done()}
+
+{ // dock, top view. x = distance from the stop face, entry on the right
+  const g=Fig('dockTop',-72,-58,240,120,false);
+  g.rect(-30,-46,151,92,{rx:3,fill:C.pl});g.rect(-30,-46,30,92,{rx:3,fill:'#20272c',stroke:C.mut,'stroke-width':.5});
+  g.rect(105,-46,16,92,{fill:'#2c353b'});for(let y=-40;y<=40;y+=10)g.line([107,y],[119,y],{stroke:C.mut,'stroke-width':.3});
+  for(const s of[-1,1]){g.rect(0,s>0?26:-40,99,14,{rx:3,fill:'none',stroke:C.steel,'stroke-width':.6,'stroke-dasharray':'2.4 1.6'});
+    g.poly([[0,s*42],[88,s*42],[105,s*45],[105,s*46],[0,s*46]],{fill:'#56636b'})}
+  g.rect(8,-23,55,46,{rx:3,fill:'#4a555d'});g.circ(35.5,0,21.5,{fill:'none',stroke:C.red,'stroke-width':1.2});g.circ(35.5,0,13,{fill:'none',stroke:C.red,'stroke-width':1.2});g.circ(35.5,0,5,{fill:'none',stroke:C.red,'stroke-width':1.2});
+  g.rect(-24,-14,18,28,{fill:C.pcb});g.rect(-32,-4.5,5,9,{rx:1,fill:C.steel});
+  g.text(74,1,'← robot lùi vào',{});
+  g.call(-15,-8,-36,-22,'Mạch phát',true);g.call(-31,0,-36,6,'USB-C',true);g.call(50,33,128,33,'Chỗ của xích');g.call(80,44,128,46,'Gờ dẫn, loe ở cửa');g.call(58,-18,128,-30,'Bệ 55 × 46, cao 8');g.call(113,-10,128,-12,'Dốc 16 mm');
+  g.dim(-30,121,'151',58);g.dim(0,35.5,'35,5',-49);g.dim(-30,0,'30',-49);g.dim(0,105,'105',51);g.dim(-46,46,'92',-62,true);g.done()}
+
+{ // dock section with the robot parked; robot frame, stop at x=STOP
+  const g=Fig('dockSide',-62,-34,226,126,true),G=GROUND,S=STOP;
+  g.rect(S-105,G-3,135,3,{fill:C.pl});g.poly([[S-121,G-3],[S-105,G-3],[S-105,G]],{fill:C.pl});
+  g.rect(S,G,30,45,{rx:1.5,fill:'#20272c',stroke:C.mut,'stroke-width':.5});g.rect(S+6,G+5,18,2,{fill:C.pcb});g.rect(S+26,G+4,6,4,{fill:C.steel});
+  g.rect(COIL-27.5,G,55,8,{fill:'#4a555d'});g.rect(COIL-21.5,G+4.7,43,2.3,{fill:C.red});g.rect(COIL-22,G+3.7,44,1,{fill:'#aab3ba'});
+  robotSide(g);
+  g.call(COIL-16,G+5.8,-16,-25,'Cuộn phát, ferrite dưới',true);g.call(COIL-18,BELLY+1.8,-16,10,'Cuộn nhận, ferrite trên',true);
+  g.call(COIL+24,G+7.6,70,-30,'Cách cuộn 4 mm: nhựa 1 + hở 2 + nhựa 1');
+  g.call(S+15,22,134,58,'Hộp mạch phát');g.call(S+.4,8,134,67,'Cữ chặn xích');g.call(97,51,134,76,'Pin cao hơn hộp');
+  g.dim(G,G+45,'45',S+36,true);g.done()}
+
+const L={do:['Mạch ESP32: dài, rộng, dày, vị trí cổng USB','Cáp camera: từ mạch tới nóc có đủ không','Màn: bề rộng và chiều cao cả bo','Động cơ: dài, rộng, vị trí và đường kính trục','Xích: dài, cao, rộng, độ cao gầm','PB0A, loa, đế pin: dài, rộng, dày','Cuộn phát và cuộn nhận: đường kính, độ dày'],
+dat:['Bộ nhận ra 4,75–5,25 V khi hai cuộn cách 4 mm','TP4056 sạc khoảng 0,8 A, bộ nhận không tự ngắt','Sau 30 phút sạc: pin và cuộn dưới 45 °C','Kết quả giữ nguyên khi có khung đồng bên trên','Robot đang bật không khởi động lại khi vào và rời dock','Lùi vào dock 10 lần, sạc được ít nhất 9 lần','Pin dừng sạc ở 4,15–4,25 V']};
+for(const ul of document.querySelectorAll('.chk')){const k=ul.dataset.k;L[k].forEach((t,i)=>{const id='walle-design-'+k+i,li=document.createElement('li'),la=document.createElement('label'),c=document.createElement('input');c.type='checkbox';
+  try{c.checked=localStorage.getItem(id)==='1'}catch{}c.onchange=()=>{try{localStorage.setItem(id,c.checked?'1':'0')}catch{}};la.append(c,t);li.append(la);ul.append(li)})}
+$('print').onclick=()=>window.print();
+</script>
+</body>
+</html>
