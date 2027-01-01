@@ -78,7 +78,7 @@ jobs:
 
       - name: Attach firmware to GitHub Release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: site/firmware/walle-s3cam.bin
 
