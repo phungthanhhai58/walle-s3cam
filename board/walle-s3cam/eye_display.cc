@@ -18,7 +18,8 @@ namespace {
 // Rows of the 240x240 canvas that the eyes and their glow need, centred on the screen
 constexpr int kFrameHeight = 200;
 
-constexpr int kFramePeriodMs = 50;  // 20 fps
+constexpr int kFramePeriodMs = 50;        // 20 fps
+constexpr int kSleepFramePeriodMs = 200;  // 5 fps
 constexpr int64_t kStatsPeriodUs = 30 * 1000 * 1000;
 
 // LVGL (priority 1) draws and flushes on core 1, so rendering runs on core 0 in parallel with it.
@@ -190,9 +191,12 @@ void EyeDisplay::RenderTask() {
 
     while (true) {
         const int64_t start_us = esp_timer_get_time();
+        const bool sleeping = sleeping_;
+        const int period_ms = sleeping ? kSleepFramePeriodMs : kFramePeriodMs;
         float dt = static_cast<float>(start_us - last_us) * 1e-6f;
         last_us = start_us;
-        dt = dt > 0.1f ? 0.1f : dt;
+        const float max_dt = sleeping ? 0.2f : 0.1f;  // larger steps upset the gaze spring
+        dt = dt > max_dt ? max_dt : dt;
 
         bool visible = false;
         {
@@ -203,7 +207,9 @@ void EyeDisplay::RenderTask() {
         if (visible) {
             const DeviceState state = app.GetDeviceState();  // atomic read
             EyeExpression expression = emotion_;
-            if (expression == EyeExpression::kIdle) {
+            if (sleeping) {
+                expression = EyeExpression::kSleep;
+            } else if (expression == EyeExpression::kIdle) {
                 if (state == kDeviceStateListening) {
                     expression = EyeExpression::kListen;
                 } else if (state == kDeviceStateSpeaking) {
@@ -241,7 +247,7 @@ void EyeDisplay::RenderTask() {
 
         const int elapsed_ms = static_cast<int>((now_us - start_us) / 1000);
         const TickType_t wait =
-            elapsed_ms < kFramePeriodMs ? pdMS_TO_TICKS(kFramePeriodMs - elapsed_ms) : 0;
+            elapsed_ms < period_ms ? pdMS_TO_TICKS(period_ms - elapsed_ms) : 0;
         vTaskDelay(wait > 0 ? wait : 1);
     }
 }

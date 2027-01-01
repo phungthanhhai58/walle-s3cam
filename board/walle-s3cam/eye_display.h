@@ -19,6 +19,8 @@ public:
     void SetupUI() override;
     bool SetEmotion(const char* emotion) override;
     void SetTheme(Theme* theme) override;
+    // Closed-eye look at a lower frame rate, whatever the emotion
+    void SetSleeping(bool sleeping) { sleeping_ = sleeping; }
 
 private:
     void StartEyes();
@@ -33,6 +35,7 @@ private:
     int frame_height_ = 0;
     TaskHandle_t task_ = nullptr;
     std::atomic<bool> eyes_running_{false};
+    std::atomic<bool> sleeping_{false};
     std::atomic<EyeExpression> emotion_{EyeExpression::kIdle};  // kIdle means "neutral"
 };
 

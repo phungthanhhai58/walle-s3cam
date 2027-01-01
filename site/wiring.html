@@ -426,8 +426,7 @@ private:
   <div class="code"><header><b>main/CMakeLists.txt — thêm nhánh</b><button class="btn ghost cp">Copy</button></header><pre><code>elseif(CONFIG_BOARD_TYPE_WALLE_S3CAM)
     set(BOARD_DIR "walle-s3cam")
     set(BUILTIN_TEXT_FONT font_noto_sans_basic_16_4)
-    set(BUILTIN_ICON_FONT font_material_symbols_16_4)
-    set(DEFAULT_EMOJI_COLLECTION noto-color-emoji_64)</code></pre></div>
+    set(BUILTIN_ICON_FONT font_material_symbols_16_4)</code></pre></div>
   <p class="lede" style="font-size:14px">Nếu chữ tiếng Việt trên màn hiện ô vuông, đổi <code>BUILTIN_TEXT_FONT</code> sang font có dấu tiếng Việt — xem nhánh ngôn ngữ <code>vi-VN</code> trong cùng file CMakeLists.</p>
 </section>
 
@@ -439,13 +438,13 @@ private:
     <li><b>Kiểm tra trước khi cấp điện lần đầu.</b> Đồng hồ thang thông mạch: 5V–GND, 3V3–GND, BAT+–GND không được chập. Đo đầu ra 5V của PB0A (khoảng 5.0–5.2 V) <i>trước</i> khi nối vào ESP32. Cấp điện lần đầu khi chưa nối động cơ; nếu có nguồn bàn thì giới hạn dòng khoảng 1 A.</li>
     <li><b>Cài ESP-IDF</b> nhánh <code>release/v6.1</code> (tối thiểu v6.0.1; ESP-IDF 5.x không còn được hỗ trợ). Trên Windows dùng ESP-IDF Installer hoặc extension ESP-IDF cho VS Code.</li>
     <li><b>Lấy mã nguồn:</b> <code>git clone https://github.com/78/xiaozhi-esp32.git</code>, rồi tạo board theo tab Mã nguồn.</li>
-    <li><b>Build:</b> <code>python scripts/build.py walle-s3cam --language vi-VN</code><br>hoặc thủ công: <code>idf.py set-target esp32s3</code> → <code>idf.py menuconfig</code> (Xiaozhi Assistant → Board Type → <i>Wall-E S3 CAM</i>) → <code>idf.py build</code>.</li>
+    <li><b>Build:</b> <code>python scripts/build.py walle-s3cam --language vi-VN --wake-word wn9_hiwalle_tts2</code><br>hoặc thủ công: <code>idf.py set-target esp32s3</code> → <code>idf.py menuconfig</code> (Xiaozhi Assistant → Board Type → <i>Wall-E S3 CAM</i>; chọn model đánh thức "Hi, Wall E" trong phần ESP Speech Recognition) → <code>idf.py build</code>.</li>
     <li><b>Nạp:</b> cắm cáp vào cổng <b>COM</b> (không phải cổng USB native), <code>idf.py -p COM5 flash monitor</code> (thay COM5 bằng cổng của bạn). Không nhận: giữ BOOT, nhấn RST, thả BOOT. Thiếu driver thì cài CH340/CH343.</li>
     <li><b>Đọc log khởi động:</b> cần thấy cảm biến camera PID 0x3660, màn sáng, không reset lặp. Lỗi camera → kiểm tra chiều cáp FPC.</li>
     <li><b>Wi-Fi:</b> lần đầu mạch phát Wi-Fi tên <code>Xiaozhi-XXXX</code>; kết nối bằng điện thoại, mở <code>192.168.4.1</code>, chọn mạng nhà.</li>
     <li><b>Kích hoạt:</b> robot đọc và hiện mã 6 số → đăng nhập xiaozhi.me → Console → thêm thiết bị bằng mã. Trong phần cấu hình agent: đặt tên Wall-E, ngôn ngữ tiếng Việt, chọn giọng, viết vai trò (mẫu bên dưới).</li>
     <li><b>Thử lệnh:</b> "đi tới một giây", "quay trái", "dừng lại", "bạn nhìn thấy gì". Bánh chạy ngược → đổi <code>MOTOR_LEFT_DIR</code>/<code>MOTOR_RIGHT_DIR</code>.</li>
-    <li><b>Từ đánh thức:</b> bản build tiếng Việt mặc định dùng "Hi ESP" (ngoài tiếng Trung, build.py chọn mặc định này); cũng có thể bấm nút BOOT để bắt đầu nói.</li>
+    <li><b>Từ đánh thức:</b> gọi "Hi Wall-E" (model <code>wn9_hiwalle_tts2</code> của ESP-SR, chọn bằng tuỳ chọn <code>--wake-word</code>; nếu bỏ tuỳ chọn này, build.py dùng "Hi ESP" cho các ngôn ngữ ngoài tiếng Trung); cũng có thể bấm nút BOOT để bắt đầu nói.</li>
     <li><b>Tuỳ chọn:</b> từ đánh thức riêng — menuconfig → Wake Word → "Multinet model (Custom Wake Word)" và nhập cụm từ; hoặc tự host server Xiaozhi (có dự án cộng đồng) rồi đổi OTA URL.</li>
   </ol>
   <div class="code"><header><b>Mẫu vai trò cho agent</b><button class="btn ghost cp">Copy</button></header><pre><code>Bạn là Wall-E, một robot nhỏ trên bàn làm việc, tò mò, hiền lành, nói tiếng Việt ngắn gọn và vui vẻ.
