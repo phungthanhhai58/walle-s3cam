@@ -21,6 +21,7 @@ Phần cứng: OV3660 · màn ST7789 1.54" 240×240 · micro INMP441 · ampli MA
 | Đường dẫn | Nội dung |
 |---|---|
 | `board/walle-s3cam/` | Board Xiaozhi: `config.h` (chân GPIO), `motor_controller.h`, `walle_s3cam_board.cc`, `config.json` |
+| `board/walle-s3cam/eye_*` | Mắt LED động thay cho emoji: `eye_renderer` (vẽ, C++ thuần, chạy được trên PC), `eye_display` (gắn vào màn hình Xiaozhi) |
 | `scripts/apply_board.py` | Chép board vào bản xiaozhi-esp32 và đăng ký vào Kconfig/CMake |
 | `scripts/make_manifest.py` | Tạo `manifest.json` (ESP Web Tools) và `firmware/info.json` |
 | `site/` | Trang cài web + sơ đồ đấu dây + bản thiết kế thân robot và dock sạc không dây (`design.html`) |
@@ -73,6 +74,7 @@ Trang cài hiển thị `v1.0.0`, đồng thời tạo GitHub Release đính kè
 
 - **Màn 7 chân (không CS):** trong `config.h` đặt `DISPLAY_CS_PIN GPIO_NUM_NC` và `DISPLAY_SPI_MODE 3`.
 - **Bánh quay ngược:** đổi `MOTOR_LEFT_DIR` / `MOTOR_RIGHT_DIR` thành `-1`.
+- **Màu / hình dáng mắt:** phần đầu file `board/walle-s3cam/eye_renderer.cc` (các màu `kTop`, `kBottom`, `kGlow`, `kPupil` và bảng `kExpressions`).
 - **Ảnh camera lộn / lật gương:** `camera_vflip` / `camera_hmirror` trong `board/walle-s3cam/config.json`.
 - **Cập nhật Xiaozhi:** sửa commit trong `XIAOZHI_REF`, đẩy lên và xem build có lỗi không.
 
