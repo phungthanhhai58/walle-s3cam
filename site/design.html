@@ -129,7 +129,7 @@ svg .m{fill:var(--mut)}
     <tr><td>Điện trở Rprog của TP4056</td><td>Thay 1,2 kΩ bằng <b>1,5 kΩ</b></td><td>Dòng sạc = 1200 ÷ 1500 = 0,8 A</td></tr>
   </tbody></table></div>
   <div class="note"><b>An toàn pin.</b> Chỉ sạc bằng một đường mỗi lần: dock hoặc USB-C. Không cắm cổng USB trên TP4056 khi robot ở dock. Lần đầu phải ngồi trông, và dừng nếu pin hoặc cuộn dây nóng quá 45 °C.</div>
-  <p><b>Khi robot đang bật trên dock</b>, một phần dòng nuôi ESP32 nên pin đầy chậm hơn. Muốn sạc đầy qua đêm, hãy gạt tắt công tắc.</p>
+  <div class="note"><b>Phải gạt tắt robot khi sạc trên dock.</b> TP4056 chỉ tự ngắt khi dòng sạc xuống dưới khoảng 80 mA. Robot đang bật luôn kéo dòng từ pin, nên mạch có thể không bao giờ ngắt và pin bị giữ ở mức đầy mãi. Muốn vừa bật vừa sạc thì phải thay TP4056 bằng mạch sạc có chia nguồn (power path).</div>
 </section>
 
 <section class="band" id="dock">
@@ -153,7 +153,7 @@ svg .m{fill:var(--mut)}
       <li>Khoảng 2–8 mm là tầm thường gặp của loại 5 W; thiết kế đặt 4 mm.</li>
     </ul></div>
   </div>
-  <div class="note ok"><b>Bản này chưa tự tìm dock.</b> Bạn đặt tay vào, hoặc bảo robot lùi khi đã thẳng hàng. Tự về dock cần thêm cảm biến phía sau, nên để giai đoạn sau. Báo “đang sạc” trên mắt có thể thử bằng chân CHRG của TP4056 nối GPIO48, đổi lại không dùng được đèn RGB trên mạch.</div>
+  <div class="note ok"><b>Bản này chưa tự tìm dock.</b> Bạn đặt tay vào, hoặc bảo robot lùi khi đã thẳng hàng. Tự về dock cần thêm cảm biến phía sau, nên để giai đoạn sau. Robot phải tắt khi sạc nên mắt chưa báo “đang sạc” được; hãy nhìn đèn trên TP4056.</div>
 </section>
 
 <section class="band" id="mua">
