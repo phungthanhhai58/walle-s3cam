@@ -57,7 +57,7 @@ svg .m{fill:var(--mut)}
   <h1>Bản thiết kế thân robot và dock sạc không dây</h1>
   <p class="lede">Dựa trên cách dựng trong video <a href="https://www.youtube.com/watch?v=xxMw9LDTcng">DIY Tiny WALL-E</a> của HVT Lab, chia lại kích thước cho ESP32-S3 CAM, hai pin 18650 và sạc không dây. Bản nháp 1, 01/01/2027, chưa dựng thử.</p>
   <div class="facts">
-    <div class="sheet"><b>98 × 80 × 89 mm</b>Dài × rộng × cao của robot</div>
+    <div class="sheet"><b>104 × 80 × 92 mm</b>Dài × rộng × cao của robot</div>
     <div class="sheet"><b>1,46 lần</b>So với khung trong video</div>
     <div class="sheet"><b>5 V, 0,8 A</b>Sạc không dây, khoảng 7–8 giờ cho 5200 mAh</div>
     <div class="sheet"><b>4 mm</b>Khoảng cách hai cuộn dây khi đậu</div>
@@ -72,11 +72,11 @@ svg .m{fill:var(--mut)}
   <h2>Video làm gì, và vì sao phải đổi</h2>
   <p>Khung trong video là ống đồng 1,5 mm hàn theo bản vẽ giấy: dài 6,3 cm, mặt màn 3,5 cm, nóc 2,1 cm, lưng 2,3 cm, tám thanh ngang 3,2 cm. Khung đó vừa khít mạch XIAO và pin nhỏ. Linh kiện của bạn lớn hơn nên không dùng nguyên kích thước được.</p>
   <div class="scroll"><table><thead><tr><th>Phần</th><th>Trong video</th><th>Robot của bạn</th><th>Thay đổi</th></tr></thead><tbody>
-    <tr><td>Mạch chính</td><td>XIAO ESP32-S3 Sense, có sẵn micro và camera</td><td>ESP32-S3 N16R8 CAM, khoảng 67 × 28 mm</td><td>Nằm dọc giữa thân; micro INMP441 gắn riêng</td></tr>
+    <tr><td>Mạch chính</td><td>XIAO ESP32-S3 Sense, có sẵn micro và camera</td><td>ESP32-S3 N16R8 CAM, khoảng 67 × 29 mm</td><td>Nằm dọc giữa thân; micro INMP441 gắn riêng</td></tr>
     <tr><td>Khung</td><td>6,3 × 3,2 cm</td><td>9,2 × 4,6 cm</td><td>Giữ dáng, phóng 1,46 lần</td></tr>
-    <tr><td>Pin</td><td>Hai viên nhỏ, nằm ngang sau lưng</td><td>Hai pin 18650 song song, dài 65 mm</td><td>Vẫn nằm ngang sau lưng, nhô trên hai dải xích</td></tr>
+    <tr><td>Pin</td><td>Hai viên nhỏ, nằm ngang sau lưng</td><td>Hai pin 18650 song song, trong đế 78 × 40 × 21 mm</td><td>Vẫn nằm ngang sau lưng, nhô trên hai dải xích</td></tr>
     <tr><td>Động cơ</td><td>Hai động cơ N20 bánh vít</td><td>N20-1218, 3–6 V</td><td>Nằm dọc ở đáy phía trước, trục quay sang hai bên</td></tr>
-    <tr><td>Xích</td><td>Xích đồ chơi kim loại</td><td>Chưa có</td><td>Cần dải dài khoảng 99 mm, rộng tối đa 14 mm</td></tr>
+    <tr><td>Xích</td><td>Xích đồ chơi kim loại</td><td>Chưa có</td><td>Cần dải dài khoảng 99 mm; loại bán sẵn chỉ dài 60 mm nên phải nối</td></tr>
     <tr><td>Đáy</td><td>Khung đồng khép kín</td><td>Khay nhựa in 3D</td><td>Bắt buộc, vì đồng khép kín quanh cuộn sạc sẽ nóng</td></tr>
     <tr><td>Ăng-ten Wi-Fi</td><td>Tác giả lưu ý: để sau màn làm yếu sóng</td><td>Ăng-ten in trên mạch</td><td>Đầu ăng-ten không chạm đồng, cách kim loại từ 10 mm</td></tr>
     <tr><td>Sạc</td><td>Cắm USB-C</td><td>USB-C và không dây</td><td>Thêm cuộn nhận ở đáy và dock</td></tr>
@@ -90,7 +90,19 @@ svg .m{fill:var(--mut)}
   <p class="cap">Mặt cắt bên. Nét đứt là dải xích bên hông.</p>
   <div class="sheet fig" style="margin-top:16px"><svg id="front" role="img" aria-label="Nhìn từ trước: thân rộng 46, hai dải xích, tổng rộng 80 milimét"></svg></div>
   <p class="cap">Nhìn từ trước, đang đậu trên bệ sạc.</p>
-  <div class="note"><b>Đo trước khi cắt.</b> Kích thước mạch ESP32 lấy từ tài liệu một người bán; động cơ N20 lấy từ một mẫu tương tự; màn, PB0A và xích là ước lượng. Hãy đo món thật theo danh sách ở phần <a href="#thu">Kiểm tra</a>.</div>
+  <h3>Kích thước tra được</h3>
+  <div style="overflow-x:auto"><table>
+    <tr><th>Món</th><th>Số liệu người bán ghi (mm)</th><th>Độ chắc</th></tr>
+    <tr><td>Màn 1,54 inch</td><td><a href="https://hshop.vn/man-hinh-lcd-tft-ips-1-54-inch-st7789-spi-interface">31,5 × 33,7</a>; loại có bo chân cắm <a href="https://www.buydisplay.com/ips-1-54-inch-tft-lcd-display-module-240x240-spi-for-arduino-raspberry-pi">32 × 43,7</a>. Vùng sáng 27,7 × 27,7</td><td>Khá. Bản vẽ dùng cỡ lớn 32 × 44</td></tr>
+    <tr><td>Đế hai pin 18650</td><td><a href="https://www.conrad.com/en/p/tru-components-tc-13220704-battery-tray-2x-18650-pin-contact-l-x-w-x-h-78-x-40-x-21-mm-3305176.html">78 × 40 × 21</a></td><td>Khá, nhiều hãng gần bằng nhau. Nhiều đế nối tiếp: phải chọn hoặc đấu lại thành song song</td></tr>
+    <tr><td>Động cơ 1218-N20</td><td><a href="https://www.autables.com/product-page/3v-34rpm-1218-n20-motor-right-angle-worm-gear-motor-metal-gearbox-d-shaft-3mm">Hộp số 18,1 × 12 × 10,2; thân 15 × 12 × 10,3; trục D 3 × 8,3</a></td><td>Khá. Chưa có vị trí lỗ bắt vít</td></tr>
+    <tr><td>ESP32-S3 CAM</td><td><a href="https://www.keyestudio.com/products/keyestudio-s3-cam-esp32-s3-wroom-1-n16r8-development-board-with-camera-ov3660-tf-card-for-arduino">67 × 29</a>, hai hàng chân cách 25,5</td><td>Vừa, là bo của hãng khác; có bo chỉ dài 51–58</td></tr>
+    <tr><td>TP4056 Type-C</td><td><a href="https://cdn.shopify.com/s/files/1/1509/1638/files/TP4056-TypeC_datasheet.pdf">29 × 17,3 × 4,3</a></td><td>Khá</td></tr>
+    <tr><td>Ampli MAX98357A</td><td><a href="https://www.adafruit.com/product/3006">19,4 × 17,8 × 3</a></td><td>Khá</td></tr>
+    <tr><td>Xích đồ chơi kim loại</td><td><a href="https://www.amazon.com/Sprocket-Fidgets-Stainless-Linkage-Meditation/dp/B08X27RW7W">60 × 36 × 12</a></td><td>Vừa. Ngắn hơn thiết kế, xem phần <a href="#mua">Cần mua</a></td></tr>
+    <tr><td>PB0A</td><td>Không tìm thấy. Mạch cùng loại khoảng 18–20 × 22–25 × 4,5</td><td><b>Phải đo</b></td></tr>
+  </table></div>
+  <div class="note"><b>Đo trước khi cắt.</b> Đây là số liệu của sản phẩm cùng loại, không chắc đúng món bạn có. Cần đo nhất: PB0A, mạch ESP32, lỗ bắt động cơ và xích. Danh sách đầy đủ ở phần <a href="#thu">Kiểm tra</a>.</div>
 </section>
 
 <section class="band" id="khung">
@@ -164,8 +176,8 @@ svg .m{fill:var(--mut)}
     <tr><td>TP4056 và điện trở 1,5 kΩ</td><td>1 + 1</td><td>Loại có chân B+ / B−</td></tr>
     <tr><td>Cầu chì tự phục hồi</td><td>1</td><td>Dòng giữ 4 A, từ 6 V trở lên</td></tr>
     <tr><td>Ống đồng ngoài 1,5 mm</td><td>4 thanh × 300 mm</td><td>Cần khoảng 0,9 m, phần dư để uốn hỏng</td></tr>
-    <tr><td>Dải xích và bánh răng</td><td>1 bộ hai bên</td><td>Dài khoảng 99 mm, cao 35 mm, rộng tối đa 14 mm</td></tr>
-    <tr><td>Camera OV3660 cáp dài, hoặc cáp nối FPC 24 chân</td><td>1</td><td>Từ 50 mm; cáp sẵn thường không tới nóc</td></tr>
+    <tr><td>Dải xích và bánh răng</td><td>4 món đồ chơi xích</td><td>Loại 60 × 36 × 12 mm, tháo được mắt xích: nối xích của hai món thành một bên dài khoảng 99 mm. Mua 1 món thử tháo trước</td></tr>
+    <tr><td>Camera OV3660 cáp dài, hoặc cáp nối FPC 24 chân</td><td>1</td><td>Có loại cáp 75 mm; cáp sẵn thường không tới nóc</td></tr>
     <tr><td>Nhựa PETG</td><td>khoảng 120 g</td><td>Khay đáy và dock</td></tr>
     <tr><td>Adapter USB-C và cáp</td><td>1</td><td>5 V 2 A</td></tr>
     <tr><td>Micro INMP441</td><td>1</td><td>Vẫn còn thiếu trong danh sách cũ</td></tr>
@@ -236,7 +248,9 @@ function Fig(id,x0,y0,w,h,fy){ // fy: flip y so that z points up
     done(){s.innerHTML=o}};
   return g}
 const pack=()=>{const[D,E]=[P.D,P.E],L=len(D,E),u=[(E[0]-D[0])/L,(E[1]-D[1])/L],n=[-u[1],u[0]];
-  return[14.5,33].map(s=>[D[0]+u[0]*s+n[0]*10,D[1]+u[1]*s+n[1]*10])};
+  return[14,33.4].map(s=>[D[0]+u[0]*s+n[0]*11,D[1]+u[1]*s+n[1]*11])};
+const holder=()=>{const[D,E]=[P.D,P.E],L=len(D,E),u=[(E[0]-D[0])/L,(E[1]-D[1])/L],n=[-u[1],u[0]]; // 2x18650 tray, 40 x 21 mm
+  return[[3.7,.8],[43.7,.8],[43.7,21.8],[3.7,21.8]].map(([s,d])=>[D[0]+u[0]*s+n[0]*d,D[1]+u[1]*s+n[1]*d])};
 function track(g){
   const a={fill:'none',stroke:C.steel,'stroke-width':.8,'stroke-dasharray':'2.4 1.6'};
   g.rect(TX0-TR,GROUND,TX1-TX0+2*TR,2*TR,{...a,rx:TR});
@@ -248,10 +262,11 @@ function robotSide(g,lab){
   g.rect(COIL-21.5,BELLY+2.6,43,.9,{fill:'#55606a'});
   g.rect(5,-5,33,12,{rx:1.5,fill:'#b58b3a'});
   g.rect(14,14,67,1.6,{fill:C.pcb});g.rect(62,15.6,18,3.2,{fill:C.steel});g.rect(24,15.6,10,4,{fill:C.dark,stroke:C.mut,'stroke-width':.3});
-  g.rect(42,1.5,22,4,{fill:C.pcb});
+  g.rect(40,1.5,29,4.3,{fill:C.pcb});
   g.rect(24,34,25,5,{fill:'#8c2f28'});g.rect(24,45,19,4,{fill:'#5a3f86'});g.rect(50,28,26,5,{fill:'#26323a',stroke:C.mut,'stroke-width':.3});
   const u=[13.5/51.8,50/51.8],n=[u[1],-u[0]],s=(t,d)=>[u[0]*t+n[0]*d,u[1]*t+n[1]*d];
   g.poly([s(4,1),s(48,1),s(48,4.5),s(4,4.5)],{fill:'#1d5fa8'});
+  g.poly(holder(),{fill:'#20282d',stroke:C.mut,'stroke-width':.4});
   for(const c of pack())g.circ(...c,9.25,{fill:'#2b6f8f',stroke:'#9fd4ea','stroke-width':.5});
   g.rect(28,60,9,8,{rx:1,fill:C.dark,stroke:C.mut,'stroke-width':.4});g.circ(28,64,2.4,{fill:C.blue});
   g.poly(Object.values(P),{fill:'none',stroke:C.brass,'stroke-width':1.5,'stroke-linejoin':'round'})}
@@ -272,14 +287,14 @@ function robotSide(g,lab){
   g.rect(-23,GROUND,46,8,{fill:'#4a555d'});g.rect(-21.5,GROUND+4.5,43,2.3,{fill:C.red});
   for(const s of[-1,1])g.rect(s>0?26:-40,GROUND,14,35,{rx:3,fill:'#2b3238',stroke:C.steel,'stroke-width':.8});
   g.rect(-22,BELLY,44,7.5,{fill:C.pl,stroke:C.mut,'stroke-width':.4});g.rect(-14.5,BELLY+1,29,1.6,{fill:C.red});
-  for(const y of[62])g.rect(-32.5,y-9.5,65,18.5,{rx:2,fill:'#2b6f8f',stroke:'#9fd4ea','stroke-width':.5});
+  g.rect(-39,36,78,39,{rx:2,fill:'#2b6f8f',stroke:'#9fd4ea','stroke-width':.5});
   g.rect(-23,0,46,58.5,{fill:'#14181b',stroke:C.brass,'stroke-width':1.5});
-  g.rect(-16,5,32,42,{rx:1,fill:'#1d5fa8'});g.rect(-14,14,28,28,{fill:'#000'});
+  g.rect(-16,4,32,44,{rx:1,fill:'#1d5fa8'});g.rect(-14,14,28,28,{fill:'#000'});
   for(const s of[-1,1]){g.rect(s*6.5-4.3,23,8.6,10.5,{rx:3.6,fill:C.blue});g.circ(s*6.5,28,2.3,{fill:'#0b2c66'})}
   g.rect(-4.5,60,9,8,{rx:1,fill:C.dark,stroke:C.mut,'stroke-width':.4});g.circ(0,64,2.6,{fill:C.blue});
-  g.call(30,66,54,72,'Pin dài 65 mm');g.call(16,40,54,48,'Mặt màn, rộng 32');g.call(36,5,54,22,'Xích rộng 14');g.call(44,-9,54,2,'Gờ dẫn, hở 2 mm');g.call(18,-11,54,-12,'Bệ rộng 46, cao 8');
+  g.call(33,66,54,72,'Đế pin dài 78 mm');g.call(16,40,54,48,'Mặt màn, rộng 32');g.call(36,5,54,22,'Xích rộng 14');g.call(44,-9,54,2,'Gờ dẫn, hở 2 mm');g.call(18,-11,54,-12,'Bệ rộng 46, cao 8');
   g.call(-12,BELLY+1.8,-54,8,'Cuộn nhận',true);g.call(-18,GROUND+5.6,-54,-6,'Cuộn phát',true);
-  g.dim(-23,23,'46',74);g.dim(-40,40,'80',-25.5);g.dim(-46,46,'dock 92',-31);g.done()}
+  g.dim(-23,23,'46',76.5);g.dim(-40,40,'80',-25.5);g.dim(-46,46,'dock 92',-31);g.done()}
 
 { // 1:1 template
   const g=Fig('template',-22,-22,230,96,true),s=$('template');s.style.cssText='width:230mm;height:96mm;min-width:0;max-width:none';
